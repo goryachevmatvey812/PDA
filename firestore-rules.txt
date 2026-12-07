@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authed() { return request.auth != null; }
+    function isAdmin() { return authed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function inPair(id) { return authed() && request.auth.uid in id.split('_'); }
+
+    match /admins/{uid} {
+      allow read: if authed() && request.auth.uid == uid;
+    }
+    match /profiles/{uid} {
+      allow read: if authed();
+      allow write: if authed() && request.auth.uid == uid;
+    }
+    match /users/{uid}/{document=**} {
+      allow read, write: if authed() && request.auth.uid == uid;
+    }
+    match /locations/{uid} {
+      allow read: if authed();
+      allow write: if authed() && request.auth.uid == uid;
+    }
+    match /chats/{room}/messages/{id} {
+      allow read: if authed();
+      allow create: if authed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 300;
+    }
+    match /dms/{pair} {
+      allow read: if authed() && request.auth.uid in resource.data.members;
+      allow create: if authed() && request.auth.uid in request.resource.data.members;
+      allow update: if authed() && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members;
+      match /messages/{id} {
+        allow read: if inPair(pair);
+        allow create: if inPair(pair)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 300;
+      }
+    }
+    match /factions/{fid} {
+      allow read: if authed() && (
+        resource.data.hidden == false
+        || resource.data.ownerUid == request.auth.uid
+        || isAdmin()
+        || exists(/databases/$(database)/documents/factions/$(fid)/members/$(request.auth.uid)));
+      allow create: if authed()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.official == false;
+      allow update: if authed() && (
+        isAdmin()
+        || (resource.data.ownerUid == request.auth.uid
+            && request.resource.data.official == resource.data.official
+            && request.resource.data.ownerUid == resource.data.ownerUid
+            && request.resource.data.name == resource.data.name
+            && request.resource.data.mark == resource.data.mark));
+      allow delete: if isAdmin();
+      match /members/{uid} {
+        allow read: if authed() && (
+          get(/databases/$(database)/documents/factions/$(fid)).data.hidden == false
+          || exists(/databases/$(database)/documents/factions/$(fid)/members/$(request.auth.uid)));
+        allow create: if authed() && request.auth.uid == uid
+          && existsAfter(/databases/$(database)/documents/factions/$(fid));
+        allow delete: if authed() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/factions/$(fid)).data.ownerUid == request.auth.uid);
+      }
+    }
+  }
+}
