@@ -1,7 +1,6 @@
-// Вставьте сюда данные вашего проекта Firebase (Project settings -> Your apps -> Web app -> Config)
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBh9GFgD87vcNwSV2UHYIfl5RtbTEoamkA",
+  authDomain: "coffee-spark-ai-barista-347c0.firebaseapp.com",
+  projectId: "coffee-spark-ai-barista-347c0",
+  appId: "1:894576947054:web:243005b2e2eeea23455b7f"
 };
