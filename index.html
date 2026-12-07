@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Терминал</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#262b3f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -139,6 +139,33 @@ select{background:var(--bg);color:var(--text);border:1px solid var(--line);paddi
 #chat{z-index:2500}
 .sec{font:600 12px var(--mono);color:var(--dim);margin:14px 0 6px;text-transform:uppercase}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+/* ---- стиль КПК (Чистое небо) ---- */
+:root{--bg:#16171a;--panel:#1e1f23;--line:#2c2e35;--text:#c3c6cc;--dim:#7d818b;--acc:#c8861a;--ok:#3f8a55;--err:#b0353a;--tab:#3a4260;--tab2:#262b3f}
+html,body{background:#0b0c0d}
+#root{padding:8px;background:radial-gradient(circle at 18% 8%,#7d857e 0,transparent 36%),radial-gradient(circle at 88% 92%,#625f54 0,transparent 42%),linear-gradient(135deg,#6a716b,#464b47 45%,#6b6c63);box-shadow:inset 0 0 0 1px #2a2d2b,inset 0 0 36px rgba(0,0,0,.55)}
+#auth,#app{background:var(--bg);border:2px solid #08090a;box-shadow:inset 0 0 0 1px #3a3d44,inset 0 0 40px rgba(0,0,0,.45);border-radius:6px}
+header{order:1;background:var(--tab2);border-bottom:1px solid #0e0f12;padding:9px 12px}
+header strong{font:500 13px var(--mono);color:#aab0c8;letter-spacing:.02em;font-weight:500}
+nav{order:2;gap:3px;padding:6px 6px 0;background:var(--bg);border:0}
+nav button{background:var(--tab);color:#aab0c8;border:0;padding:10px 4px;font-size:13px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+nav button.on{background:var(--tab2);color:#fff;box-shadow:none}
+main{order:3}
+.btn{background:var(--tab);border-color:#4a5275}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#14120d}
+.btn.dng{background:transparent;border-color:var(--err);color:#e0777b}
+.sec::before{content:"#root/";color:#5b6074}
+.tabs button.on,.sub button.on{background:var(--tab2)}
+.leaflet-tile-pane{filter:grayscale(.55) sepia(.25) brightness(.72) contrast(1.15)}
+.card{border-color:#34363f}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font:14px var(--mono);margin-bottom:10px}
+.stats span{color:var(--dim);font-size:12px}
+.relrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bars{display:flex;gap:6px;font:10px var(--mono);color:var(--dim);text-align:center}
+.bars div{display:flex;flex-direction:column;gap:3px}
+.bars p{display:flex;gap:2px;margin:0}
+.bars i{display:block;width:6px;height:14px;background:#262830}
+.bars i.r{background:#a82a2e}.bars i.o{background:#c8861a}.bars i.g{background:#1f6a3a}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -280,7 +307,7 @@ function teardown(){
   pinObjs={};pinData={};oMarkers={};marks={};pos=null;closeChat();closeSheet();
 }
 function enter(){
-  $("auth").hidden=true;$("app").hidden=false;$("hn").textContent=prof.callsign;net();
+  $("auth").hidden=true;$("app").hidden=false;net();
   initMap();subscribeAll();tab("s-map");renderProfile();renderRooms();
   if(prof.share)startShare();
 }
@@ -299,6 +326,7 @@ function subscribeAll(){
 
 /* ---------- вкладки ---------- */
 function tab(id){
+  curTab=id;setPath();
   ["s-map","s-info","s-chats"].forEach(function(s){$(s).classList.toggle("on",s===id)});
   ["map","info","chats"].forEach(function(k){$("n-"+k).classList.toggle("on","s-"+k===id)});
   closeChat();closeSheet();
@@ -468,6 +496,8 @@ $("bApp").onclick=function(){
 };
 
 /* ---------- информация ---------- */
+var PATHN={"s-map":"Карта","s-info":"Информация","s-chats":"Чаты"},curTab="s-map";
+function setPath(){$("hn").textContent=(prof.callsign||"")+"\\"+PATHN[curTab]}
 var infoPane="prof",notes=[],attNote={img:"",audio:""};
 Array.prototype.forEach.call(document.querySelectorAll(".sub button"),function(b){b.onclick=function(){
   infoPane=b.getAttribute("data-p");
@@ -480,10 +510,10 @@ function renderProfile(){
   p.innerHTML='<div class="hr">'+avatar(prof.photo,prof.callsign)+'<div><strong>'+esc(prof.callsign)+'</strong>'+(isAdmin?'<br><span class="tag ok">администратор</span>':'')+(prof.factionName?'<br><span class="tag">'+esc(prof.factionName)+'</span>':'')+'</div></div>'+
    '<div class="gap"><button class="btn" id="phb" type="button">Сменить фото</button></div>'+
    '<label>Позывной<input id="pn" maxlength="24" value="'+esc(prof.callsign)+'"></label><div class="gap"><button class="btn" id="pns" type="button">Сохранить позывной</button></div>'+
-   '<table><tbody><tr><td>Почта</td><td>'+esc(user.email||"—")+'</td></tr><tr><td>Видимость на карте</td><td>'+(sharing?"включена":"выключена")+'</td></tr></tbody></table>'+
+   statsHTML()+'<table><tbody><tr><td>Почта</td><td>'+esc(user.email||"—")+'</td></tr><tr><td>Видимость на карте</td><td>'+(sharing?"включена":"выключена")+'</td></tr></tbody></table>'+
    '<div class="err" id="perr"></div><div class="gap"><button class="btn" id="out" type="button">Выйти</button><button class="btn dng" id="del" type="button">Удалить аккаунт</button></div>';
   $("phb").onclick=function(){pickImage(function(f){shrink(f,256,.8).then(function(d){prof.photo=d;db.collection("profiles").doc(user.uid).set({photo:d},{merge:true});renderProfile()}).catch(function(){toast("Не удалось обработать фото")})})};
-  $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;$("hn").textContent=n;db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
+  $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;setPath();db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
   $("out").onclick=function(){auth.signOut()};
   var armed=false;
   $("del").onclick=function(){
@@ -493,6 +523,12 @@ function renderProfile(){
   };
 }
 
+function statsHTML(){var c=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime):new Date(),d=Math.max(1,Math.ceil((Date.now()-c)/864e5));
+  return '<div class="sec">Общее</div><div class="stats"><div><span>Время в Зоне</span><br>'+d+' дн.</div><div><span>Меток на карте</span><br>'+Object.keys(pinData).length+'</div><div><span>Записей</span><br>'+notes.length+'</div><div><span>Группировка</span><br>'+esc(prof.factionName||"—")+'</div></div>'}
+function seg(n,c){var h="";for(var i=0;i<8;i++)h+='<i'+(i<n?' class="'+c+'"':'')+'></i>';return h}
+function relBar(t){
+  var L=t==="война"?seg(8,"r"):(t==="нейтралитет"?seg(3,"o"):seg(0,"r")),R=t==="союз"?seg(8,"g"):(t==="нейтралитет"?seg(3,"o"):seg(0,"g"));
+  return '<div class="bars"><div><p>'+L+'</p>Враги</div><div><p>'+R+'</p>Друзья</div></div>'}
 /* группировки */
 var facPhoto="";
 function facCard(f,id){
@@ -513,7 +549,7 @@ function drawFaction(id,f){
   var p=$("i-fac"),own=f.ownerUid===user.uid;
   var rel=f.relations||{},rk=Object.keys(rel);
   p.innerHTML=facCard(f,id)+
-   '<div class="sec">Отношения</div><div id="rels">'+(rk.length?rk.map(function(k){return '<div class="card">'+esc(rel[k].n)+' — <b>'+esc(rel[k].t)+'</b>'+(own?' <button class="btn" data-rd="'+k+'" type="button" style="float:right;padding:2px 8px">убрать</button>':'')+'</div>'}).join(""):'<div class="dim">Не указаны</div>')+'</div>'+
+   '<div class="sec">Отношения</div><div id="rels">'+(rk.length?rk.map(function(k){return '<div class="card"><div class="relrow"><span>'+esc(rel[k].n)+'<br><b>'+esc(rel[k].t)+'</b></span>'+relBar(rel[k].t)+'</div>'+(own?'<button class="btn" data-rd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button>':'')+'</div>'}).join(""):'<div class="dim">Не указаны</div>')+'</div>'+
    (own?'<div class="card"><h3>Настройки (глава)</h3><label>Описание<textarea id="fd" maxlength="300">'+esc(f.desc)+'</textarea></label><div class="gap"><button class="btn" id="fph" type="button">Сменить фото</button><button class="btn" id="fh" type="button">'+(f.hidden?'Сделать открытой':'Скрыть группировку')+'</button><button class="btn pri" id="fs" type="button">Сохранить описание</button></div>'+
      '<label>Отношение к другой группировке<select id="rf"><option value="">Выберите группировку…</option></select></label><div class="gap"><select id="rt" style="width:auto"><option>союз</option><option>нейтралитет</option><option>война</option></select><button class="btn" id="ra" type="button">Добавить</button></div></div>':'')+
    '<div class="sec">Участники</div><div id="mem" class="dim">Загрузка…</div>'+
