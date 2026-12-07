@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Терминал · карта мира</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#15171a;--panel:#1c1f23;--line:#2f3439;--text:#d4d7da;--dim:#8a9096;--acc:#c4a032;--ok:#7fa86a;--err:#c2584a;
+  --sans:"IBM Plex Sans",system-ui,Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans)}
+#root{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--mono)}
+h1{font:600 20px var(--sans);margin:0 0 4px}
+h2{font:600 15px var(--sans);margin:0 0 8px}
+.dim{color:var(--dim)}
+.btn{background:var(--panel);border:1px solid var(--line);padding:10px 14px}
+.btn:hover{border-color:var(--dim)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#15171a;font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.dng{color:var(--err);border-color:var(--err)}
+
+/* auth */
+#auth{flex:1;overflow-y:auto;padding:28px 18px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+#auth form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+input{background:var(--bg);border:1px solid var(--line);padding:11px;color:var(--text);font-size:15px;width:100%}
+.err{color:var(--err);font-size:13px;min-height:18px}
+.sep{border-top:1px solid var(--line);margin:4px 0}
+
+/* app */
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+header .mono{font-size:12px;color:var(--dim)}
+main{flex:1;min-height:0;position:relative}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:14px 16px;display:none}
+.scr.on{display:block}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+nav button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:14px 4px;color:var(--dim)}
+nav button:last-child{border-right:0}
+nav button.on{color:var(--text);box-shadow:inset 0 -3px 0 var(--acc)}
+.bdg{background:var(--err);color:#fff;font:600 11px var(--mono);padding:0 5px;margin-left:5px}
+
+/* map */
+#mapbox{border:1px solid var(--line);background:#101214;aspect-ratio:2/1}
+#map{display:block;width:100%;height:100%}
+.land{fill:#262b30;stroke:#4a5158;stroke-width:1;vector-effect:non-scaling-stroke}
+.grat{stroke:#22272b;stroke-width:1;vector-effect:non-scaling-stroke}
+.eq{stroke:#3a4046}
+.mk line,.mk circle{stroke:var(--acc);stroke-width:1.5;vector-effect:non-scaling-stroke;fill:none}
+.mk .dot{fill:var(--acc)}
+.mk text{fill:var(--text);font-family:var(--mono);paint-order:stroke;stroke:#101214;stroke-width:3px}
+.mbtns{display:flex;gap:8px;margin:12px 0}
+.mbtns .btn{flex:1}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:first-child{color:var(--dim);width:42%}
+#msg{margin:8px 0;min-height:20px;font-size:13px}
+
+/* chats */
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);padding:12px;margin-bottom:8px}
+.row strong{display:block;font-weight:600}
+.row small{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+#chat{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#chat.on{display:flex}
+#chead{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 10px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
+.m b{display:block;font:600 12px var(--mono);color:var(--acc)}
+.m i{display:block;font:11px var(--mono);color:var(--dim);font-style:normal;margin-top:2px}
+.m.me{align-self:flex-end}
+.m.me b{color:var(--ok)}
+#form{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15171a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Терминал">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="root">
+
+<section id="auth">
+  <div><h1>Терминал</h1><div class="dim">Карта мира, чаты и личный кабинет</div></div>
+  <div id="cont" hidden>
+    <h2>Профиль на этом устройстве</h2>
+    <button class="btn pri" id="contBtn" type="button" style="width:100%"></button>
+  </div>
+  <form id="reg" novalidate>
+    <h2>Регистрация</h2>
+    <label>Позывной<input id="rn" maxlength="24" autocomplete="nickname"></label>
+    <label>Электронная почта<input id="re" type="email" autocomplete="email"></label>
+    <div class="err" id="rerr" role="alert"></div>
+    <button class="btn pri" type="submit">Создать профиль</button>
+    <div class="sep"></div>
+    <button class="btn" type="button" disabled>Войти через Google — недоступно</button>
+    <div class="dim" style="font-size:12px">Вход Google требует собственный ключ OAuth и домен. На этой странице он не работает, профиль хранится только на вашем устройстве.</div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header><strong id="hn"></strong><span class="mono" id="clock"></span></header>
+  <main>
+    <section class="scr on" id="s-map">
+      <div id="mapbox"><svg id="map" viewBox="0 0 360 180" role="img" aria-label="Карта мира"></svg></div>
+      <div class="mbtns">
+        <button class="btn pri" id="locate" type="button">Определить место</button>
+        <button class="btn" id="zoom" type="button" disabled>Приблизить</button>
+      </div>
+      <div id="msg" class="dim" aria-live="polite">Нажмите «Определить место» и разрешите доступ к геолокации.</div>
+      <table><tbody>
+        <tr><td>Широта</td><td id="v-lat">—</td></tr>
+        <tr><td>Долгота</td><td id="v-lon">—</td></tr>
+        <tr><td>Точность</td><td id="v-acc">—</td></tr>
+        <tr><td>Время фиксации</td><td id="v-t">—</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="scr" id="s-chats"><div id="list"></div></section>
+
+    <section class="scr" id="s-me">
+      <h2>Личный кабинет</h2>
+      <table><tbody>
+        <tr><td>Позывной</td><td id="p-n"></td></tr>
+        <tr><td>Почта</td><td id="p-e"></td></tr>
+        <tr><td>Регистрация</td><td id="p-d"></td></tr>
+        <tr><td>Последняя позиция</td><td id="p-p">—</td></tr>
+      </tbody></table>
+      <div class="mbtns"><button class="btn" id="out" type="button">Выйти</button><button class="btn dng" id="del" type="button">Удалить профиль</button></div>
+    </section>
+
+    <section id="chat">
+      <div id="chead"><button class="btn" id="back" type="button">Назад</button><strong id="ct"></strong></div>
+      <div id="msgs" aria-live="polite"></div>
+      <form id="form" autocomplete="off"><input id="in" maxlength="300" placeholder="Сообщение" aria-label="Сообщение"><button class="btn pri" type="submit">Отправить</button></form>
+    </section>
+  </main>
+  <nav><button type="button" id="n-map" class="on">Карта</button><button type="button" id="n-chats">Чаты<span class="bdg" id="unr" hidden>0</span></button><button type="button" id="n-me">Кабинет</button></nav>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var mem={};
+function sget(k){try{var v=localStorage.getItem(k);return v===null?(mem[k]||null):v}catch(e){return mem[k]||null}}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function sdel(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+
+var prof=null,pos=null,zoomed=false;
+function load(){try{prof=JSON.parse(sget("zt_profile"))}catch(e){prof=null}}
+
+/* ---------- auth ---------- */
+function initAuth(){
+  load();
+  $("cont").hidden=!prof;
+  if(prof)$("contBtn").textContent="Продолжить как "+prof.n;
+}
+$("contBtn").onclick=function(){sset("zt_session","1");enter()};
+$("reg").onsubmit=function(e){
+  e.preventDefault();
+  var n=$("rn").value.trim(),m=$("re").value.trim();
+  if(n.length<2){$("rerr").textContent="Позывной — не короче 2 символов.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){$("rerr").textContent="Введите почту в формате name@example.com.";return}
+  prof={n:n,e:m,d:new Date().toISOString(),p:null};
+  sset("zt_profile",JSON.stringify(prof));sset("zt_session","1");enter();
+};
+function enter(){
+  load();
+  $("auth").hidden=true;$("app").hidden=false;
+  $("hn").textContent=prof.n;
+  fillMe();
+  if(prof.p){pos=prof.p;showPos(false)}
+  tab("s-map");drawMap();
+}
+function fillMe(){
+  $("p-n").textContent=prof.n;$("p-e").textContent=prof.e;
+  $("p-d").textContent=new Date(prof.d).toLocaleDateString("ru-RU");
+  $("p-p").textContent=prof.p?prof.p.lat.toFixed(4)+", "+prof.p.lon.toFixed(4):"—";
+}
+$("out").onclick=function(){sdel("zt_session");$("app").hidden=true;$("auth").hidden=false;initAuth()};
+var armed=false;
+$("del").onclick=function(){
+  if(!armed){armed=true;$("del").textContent="Нажмите ещё раз для удаления";setTimeout(function(){armed=false;$("del").textContent="Удалить профиль"},4000);return}
+  sdel("zt_profile");sdel("zt_session");armed=false;pos=null;$("del").textContent="Удалить профиль";
+  $("app").hidden=true;$("auth").hidden=false;initAuth();
+};
+
+/* ---------- tabs ---------- */
+function tab(id){
+  ["s-map","s-chats","s-me"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+  $("chat").classList.remove("on");
+  ["map","chats","me"].forEach(function(k){$("n-"+k).classList.toggle("on","s-"+k===id)});
+  if(id==="s-chats")drawList();
+}
+$("n-map").onclick=function(){tab("s-map")};
+$("n-chats").onclick=function(){tab("s-chats")};
+$("n-me").onclick=function(){tab("s-me")};
+setInterval(function(){$("clock").textContent=hhmm()},1000);$("clock").textContent=hhmm();
+
+/* ---------- map ---------- */
+var LAND=[
+ [[-168,66],[-141,70],[-110,72],[-85,70],[-65,60],[-55,50],[-70,43],[-76,35],[-80,25],[-90,29],[-97,26],[-97,18],[-88,15],[-83,9],[-78,8],[-92,15],[-105,20],[-112,30],[-118,34],[-124,40],[-124,48],[-135,58],[-150,60],[-165,55],[-160,60]],
+ [[-55,60],[-45,60],[-20,70],[-20,82],[-45,83],[-70,80],[-58,70]],
+ [[-78,8],[-62,11],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-68,-52],[-72,-52],[-74,-40],[-71,-18],[-81,-6],[-80,0],[-77,4]],
+ [[-10,36],[-9,43],[-2,48],[5,52],[8,57],[12,56],[20,55],[28,60],[22,66],[28,71],[50,69],[70,73],[100,78],[140,74],[170,70],[180,68],[178,64],[160,60],[155,52],[142,53],[135,44],[128,38],[122,40],[121,32],[120,24],[108,20],[106,10],[100,13],[104,2],[98,8],[93,18],[88,22],[80,15],[77,8],[72,20],[67,25],[57,26],[50,30],[44,30],[35,35],[28,37],[22,38],[18,40],[12,44],[8,44],[3,42],[-5,36]],
+ [[35,30],[43,13],[52,16],[59,22],[56,26],[50,30],[44,30]],
+ [[-17,21],[-10,35],[10,37],[32,31],[35,28],[43,12],[51,12],[40,-3],[40,-15],[35,-24],[27,-34],[18,-34],[12,-18],[9,-1],[9,4],[-8,4],[-17,14]],
+ [[114,-22],[122,-18],[131,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[130,-32],[115,-34]],
+ [[-6,50],[1,51],[-2,58],[-6,56]],[[130,31],[140,36],[142,44],[138,38]],[[44,-25],[50,-15],[47,-13],[44,-20]],
+ [[95,5],[105,-6],[120,-9],[140,-8],[140,-3],[120,1],[108,-2]],
+ [[-180,-85],[180,-85],[180,-71],[-180,-71]]
+];
+function P(a){return a.map(function(p){return (p[0]+180)+","+(90-p[1])}).join(" ")}
+function view(){
+  if(!zoomed||!pos)return {x:0,y:0,w:360,h:180};
+  var w=60,h=30,x=pos.lon+180-w/2,y=90-pos.lat-h/2;
+  x=Math.max(0,Math.min(360-w,x));y=Math.max(0,Math.min(180-h,y));
+  return {x:x,y:y,w:w,h:h};
+}
+function drawMap(){
+  var v=view(),u=v.w/360,h="";
+  var g="";
+  for(var lo=-180;lo<=180;lo+=30)g+='<line class="grat" x1="'+(lo+180)+'" y1="0" x2="'+(lo+180)+'" y2="180"/>';
+  for(var la=-60;la<=60;la+=30)g+='<line class="grat'+(la===0?' eq':'')+'" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
+  h+=g+LAND.map(function(a){return '<polygon class="land" points="'+P(a)+'"/>'}).join("");
+  if(pos){
+    var x=pos.lon+180,y=90-pos.lat,r=5*u,l=14*u;
+    h+='<g class="mk"><line x1="'+(x-l)+'" y1="'+y+'" x2="'+(x+l)+'" y2="'+y+'"/><line x1="'+x+'" y1="'+(y-l)+'" x2="'+x+'" y2="'+(y+l)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/><circle class="dot" cx="'+x+'" cy="'+y+'" r="'+(1.8*u)+'"/>'+
+       '<text x="'+(x+r+2*u)+'" y="'+(y-r)+'" font-size="'+(9*u)+'">Вы</text></g>';
+  }
+  $("map").setAttribute("viewBox",v.x+" "+v.y+" "+v.w+" "+v.h);
+  $("map").innerHTML=h;
+}
+function showPos(fresh){
+  $("v-lat").textContent=pos.lat.toFixed(5)+"°";
+  $("v-lon").textContent=pos.lon.toFixed(5)+"°";
+  $("v-acc").textContent=pos.acc?"±"+Math.round(pos.acc)+" м":"—";
+  $("v-t").textContent=new Date(pos.t).toLocaleString("ru-RU");
+  $("zoom").disabled=false;
+  if(fresh)setMsg("Место определено.","ok");
+  drawMap();
+}
+function setMsg(t,k){$("msg").textContent=t;$("msg").style.color=k==="ok"?"var(--ok)":k==="err"?"var(--err)":"var(--dim)"}
+$("locate").onclick=function(){
+  if(!navigator.geolocation){setMsg("Браузер не поддерживает геолокацию.","err");return}
+  setMsg("Определяем место…");$("locate").disabled=true;
+  navigator.geolocation.getCurrentPosition(function(p){
+    $("locate").disabled=false;
+    pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:p.timestamp};
+    prof.p=pos;sset("zt_profile",JSON.stringify(prof));fillMe();showPos(true);
+  },function(e){
+    $("locate").disabled=false;
+    var m={1:"Доступ к геолокации запрещён. Разрешите его в настройках браузера или приложения.",2:"Положение недоступно. Проверьте GPS и сеть.",3:"Время ожидания истекло. Попробуйте ещё раз."};
+    setMsg(m[e.code]||"Не удалось определить место.","err");
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
+$("zoom").onclick=function(){zoomed=!zoomed;$("zoom").textContent=zoomed?"Весь мир":"Приблизить";drawMap()};
+
+/* ---------- chats ---------- */
+var CH={
+ world:{n:"Общий канал",who:"Диспетчер",bot:["Принято.","Повторите координаты.","Связь устойчивая.","Передал дальше."],h:[["Диспетчер","Канал открыт. Сообщайте обстановку."]]},
+ route:{n:"Маршруты",who:"Навигатор",bot:["Маршрут уточняется.","Проверьте положение на карте.","Точка зафиксирована."],h:[["Навигатор","Обновите положение перед выходом."]]},
+ group:{n:"Группа",who:"Старший",bot:["На связи.","Жду отчёт.","Принял, продолжаем."],h:[["Старший","Сбор в 18:00."]]},
+ help:{n:"Поддержка",who:"Оператор",bot:["Опишите проблему подробнее.","Передано в обработку.","Проверьте разрешение на геолокацию."],h:[["Оператор","Чем помочь?"]]}
+};
+var ORD=["world","route","group","help"],UN={world:1,route:0,group:0,help:0},cur=null;
+ORD.forEach(function(k){CH[k].h=CH[k].h.map(function(m){return {w:m[0],t:m[1],me:0,at:hhmm()}})});
+function badge(){var n=0;ORD.forEach(function(k){n+=UN[k]});$("unr").hidden=!n;$("unr").textContent=n}
+function drawList(){
+  $("list").innerHTML=ORD.map(function(k){
+    var h=CH[k].h,l=h[h.length-1];
+    return '<button type="button" class="row" data-k="'+k+'"><span><strong>'+CH[k].n+'</strong><small>'+esc(l.w)+': '+esc(l.t)+'</small></span>'+(UN[k]?'<span class="bdg">'+UN[k]+'</span>':'')+'</button>';
+  }).join("");
+  Array.prototype.forEach.call($("list").querySelectorAll(".row"),function(b){b.onclick=function(){openChat(b.getAttribute("data-k"))}});
+  badge();
+}
+function drawMsgs(){
+  $("msgs").innerHTML=CH[cur].h.map(function(m){return '<div class="m'+(m.me?' me':'')+'"><b>'+esc(m.w)+'</b>'+esc(m.t)+'<i>'+m.at+'</i></div>'}).join("");
+  $("msgs").scrollTop=$("msgs").scrollHeight;
+}
+function openChat(k){cur=k;UN[k]=0;$("ct").textContent=CH[k].n;drawMsgs();$("chat").classList.add("on");badge()}
+$("back").onclick=function(){cur=null;$("chat").classList.remove("on");drawList()};
+$("form").onsubmit=function(e){
+  e.preventDefault();
+  var v=$("in").value.trim();if(!v||!cur)return;
+  var k=cur;CH[k].h.push({w:prof.n,t:v,me:1,at:hhmm()});$("in").value="";drawMsgs();
+  setTimeout(function(){
+    var c=CH[k];c.h.push({w:c.who,t:c.bot[Math.floor(Math.random()*c.bot.length)],me:0,at:hhmm()});
+    if(cur===k)drawMsgs();else{UN[k]++;badge()}
+  },900);
+};
+
+initAuth();
+if(prof&&sget("zt_session"))enter();
+badge();
+
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").then(function(r){
+    r.addEventListener("updatefound",function(){var w=r.installing;w&&w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller){location.reload()}})});
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>
