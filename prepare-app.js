@@ -32,6 +32,7 @@ if (phase === "web") {
     if (!m.includes("android.permission." + p)) add += '    <uses-permission android:name="android.permission.' + p + '" />\n';
   }
   m = m.replace("</manifest>", add + "</manifest>");
+  if (!m.includes("screenOrientation")) m = m.replace("<activity", '<activity android:screenOrientation="sensorLandscape"');
   fs.writeFileSync(mf, m);
   // иконка приложения
   const res = "android/app/src/main/res/";

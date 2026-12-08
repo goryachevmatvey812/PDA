@@ -111,7 +111,7 @@ td:first-child{color:var(--dim);width:42%}
 .trow input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);background:none;flex:none}
 #fabs{position:absolute;right:8px;bottom:12px;z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #fabs .btn{background:rgba(21,23,26,.92);font-size:13px;padding:8px 11px}
-#sheet{position:absolute;left:0;right:0;bottom:0;z-index:2000;background:var(--panel);border-top:2px solid var(--acc);padding:14px 16px 18px;max-height:75%;overflow-y:auto}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:3000;background:var(--panel);border-top:2px solid var(--acc);padding:14px 16px 18px;max-height:75%;overflow-y:auto}
 #sheet .x{position:absolute;right:10px;top:8px;padding:4px 9px}
 #sheet h2{padding-right:40px}
 .pin svg{width:28px;height:28px;display:block;filter:drop-shadow(0 1px 2px #000)}
@@ -134,7 +134,7 @@ textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);pad
 .card img.big{max-width:100%;display:block;margin:6px 0}
 button.rec{background:var(--err)!important;color:#fff}
 select{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:10px;width:100%;font-size:15px}
-#toast{position:absolute;left:12px;right:12px;top:10px;z-index:3000;background:var(--panel);border:1px solid var(--acc);padding:10px;font-size:13px}
+#toast{position:absolute;left:12px;right:12px;top:10px;z-index:3100;background:var(--panel);border:1px solid var(--acc);padding:10px;font-size:13px}
 #attc{font-size:12px;color:var(--ok);padding:0 16px}
 #chat{z-index:2500}
 .sec{font:600 12px var(--mono);color:var(--dim);margin:14px 0 6px;text-transform:uppercase}
@@ -218,6 +218,87 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
 .rsh{font:13px var(--sans);color:#aab0c0;margin:14px 0 6px}
 .rlab{font:12px var(--mono);color:var(--text);font-weight:400}
 .bars i.b{background:#3b82f6}.bars i.r{background:#c0392b}
+
+/* ---- исправления: поле сообщения и разделители вкладок ---- */
+#form{flex-wrap:wrap}
+#form input{flex:1 1 100%;order:-1;min-width:0}
+#form .btn{flex:1}
+nav button+button::before{content:none}
+nav button+button{border-left:1px solid #23252d}
+
+/* ---------- корпус КПК: горизонтальный режим ---------- */
+html,body{overflow:hidden}
+.bz-c{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.bz-l,.bz-r,.bz-bot{display:none}
+#rot{display:none;position:fixed;inset:0;z-index:9999;background:#0a0a0b;place-items:center;text-align:center;color:#cfd1d1;font:600 15px var(--mono);padding:20px}
+#rot p{margin:18px 0}
+.phone{width:46px;height:80px;border:3px solid #b4b6b6;border-radius:9px;margin:0 auto;animation:rotp 2.4s ease-in-out infinite}
+@keyframes rotp{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.phone{animation:none;transform:rotate(-90deg)}}
+@media (orientation:portrait){#rot{display:grid}}
+html.noRot #rot{display:none!important}
+#chat-empty{display:none}
+.cam{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0b0c0e 0 30%,#3d4043 33%,#a3a6a6 62%,#555858 100%);box-shadow:0 0 0 2px #6b6e6e,0 1px 3px rgba(0,0,0,.6)}
+.hw{width:48px;height:30px;border-radius:11px;border:1px solid #4d5050;background:linear-gradient(#d6d8d8,#8a8d8d);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.55);position:relative;padding:0;cursor:pointer}
+.hw::before{content:"";position:absolute;left:50%;top:50%;width:17px;height:6px;border-radius:3px;transform:translate(-50%,-50%) rotate(-28deg)}
+.hw.red::before{background:#b32727}.hw.green::before{background:#2c9a3f}
+.hw:active{filter:brightness(.82)}
+.dpad{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e6e8e8,#8a8d8d);box-shadow:inset 0 0 0 2px #d3d5d5,0 1px 3px rgba(0,0,0,.6);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px}
+.dpad button{background:transparent;border:0;position:relative;padding:0;cursor:pointer}
+.dpad button:active{background:rgba(0,0,0,.15)}
+.dpad button::before{content:"";position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);border-style:solid;border-color:transparent}
+#dp-u{grid-area:1/2}#dp-l{grid-area:2/1}#dp-c{grid-area:2/2;border-radius:50%;background:radial-gradient(#b0b3b3,#6c6f6f)!important}#dp-r{grid-area:2/3}#dp-d{grid-area:3/2}
+#dp-u::before{border-width:0 5px 7px 5px;border-bottom-color:#38393a}
+#dp-d::before{border-width:7px 5px 0 5px;border-top-color:#38393a}
+#dp-l::before{border-width:5px 7px 5px 0;border-right-color:#38393a}
+#dp-r::before{border-width:5px 0 5px 7px;border-left-color:#38393a}
+#dp-c::before{display:none}
+@media (orientation:landscape){
+  #root{flex-direction:row;max-width:1120px;padding:5px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));border-radius:24px}
+  .bz-l{display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:36px;flex:none;padding:12px 0 14px}
+  .bz-l .leds{display:flex;flex-direction:column;gap:7px}
+  .bz-r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:72px;flex:none}
+  .bz-top,.bz-bot{display:block;height:15px;position:relative;flex:none}
+  .bz-top::after,.bz-bot::after{content:"";position:absolute;left:50%;top:2px;width:30%;height:11px;transform:translateX(-50%);background:linear-gradient(#26282b,#111214);border-radius:6px;box-shadow:inset 0 1px 0 #55585b}
+  #auth,#app,#splash{border-radius:6px}
+  header{padding:4px 10px}
+  header strong{font-size:12px}
+  .pill{font-size:11px}
+  #bell{padding:2px 8px!important}
+  nav{margin:4px}
+  nav button{padding:7px 2px;font-size:12px}
+  .clk{font-size:11px;padding:0 10px}
+  .scr{padding:8px 12px}
+  .sub{display:none}
+  .sec{margin:10px 0 6px;padding:4px 9px;font-size:12px}
+  h1{font-size:19px}
+  input,textarea,select{padding:7px 9px}
+  .btn{padding:7px 11px;font-size:13px}
+  #auth{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;column-gap:26px;padding:10px 26px;overflow-y:auto}
+  #auth>div:first-child{grid-column:1;grid-row:1}
+  #auth .setup{grid-column:1}
+  #af{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+  #af .tabs,#af .err,#af #lastacc,#af .lnk,#af>label[style],#af #l-name{grid-column:1/-1}
+  #af label:not([style]):not(#l-name){grid-column:auto}
+  #tools{top:6px;left:6px;right:auto;bottom:6px;flex-direction:row;align-items:flex-start}
+  .trow{flex-direction:column;overflow-x:hidden;overflow-y:auto;max-height:100%}
+  .trow button{padding:5px 8px;font-size:12px}
+  .sw{width:22px;height:22px}
+  #fabs{right:8px;bottom:8px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:64%}
+  #fabs .btn{padding:6px 9px;font-size:12px}
+  #s-chats{right:auto;width:44%;border-right:1px solid #20222b}
+  #chat{left:44%;border-left:1px solid #20222b}
+  #chat-empty{position:absolute;top:0;bottom:0;left:44%;right:0;place-items:center;text-align:center;color:var(--dim);font:13px/1.5 var(--mono);padding:20px}
+  #s-chats.on~#chat-empty{display:grid}
+  #chead{padding:4px 10px}
+  #back{padding:5px 10px}
+  #msgs{padding:8px 10px}
+  #form{padding:6px 10px;gap:6px}
+  .ct{grid-template-columns:1fr 64px}
+  .ct .ph{width:64px;height:48px}
+  #sheet{left:auto;width:min(58%,440px);top:0;bottom:0;max-height:none;border-top:0;border-left:2px solid var(--acc)}
+}
+@media (orientation:portrait){nav button{font-size:11px;padding:10px 1px}.sq{display:none}.clk{display:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -226,8 +307,11 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
 <script src="firebase-config.js"></script>
 </head>
 <body>
+<div id="rot"><div><div class="phone"></div><p>Поверните телефон горизонтально</p><button class="btn" id="rotgo" type="button">Продолжить в вертикальном режиме</button></div></div>
 <div id="root">
-<div class="bz-top"><i class="led r" id="led-r"></i><i class="led g on" id="led-g"></i></div>
+<div class="bz-l"><div class="leds"><i class="led r" id="led-r"></i><i class="led g on" id="led-g"></i></div><span class="cam"></span></div>
+<div class="bz-c">
+<div class="bz-top"></div>
 <div id="splash">PDA-Contact · загрузка…</div>
 <section id="auth" hidden>
   <div><h1>PDA-Contact</h1><div class="dim">Карта, группировки и чаты</div></div>
@@ -273,13 +357,13 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
     </section>
 
     <section class="scr" id="s-chats">
-      <div class="sec">Найти по позывному</div>
-      <div class="gap" style="flex-wrap:nowrap"><input id="find" maxlength="24" placeholder="Позывной"><button class="btn" id="findb" type="button">Найти</button></div>
-      <div id="findr"></div>
-      <div class="sec">Рядом (до 100 м)</div><div id="nearby" class="dim">Включите видимость на карте, чтобы видеть других.</div>
+      <div class="gap" style="flex-wrap:nowrap;margin-top:0"><input id="find" maxlength="24" placeholder="Поиск сталкера по позывному"><button class="btn" id="findb" type="button">Обновить</button></div>
+      <div id="normal"><div class="sec">Рядом (до 10 км)</div><div id="nearby" class="dim">Включите видимость на карте, чтобы видеть других.</div>
       <div class="sec">Личные чаты</div><div id="dlist" class="dim">Пока нет</div>
-      <div class="sec">Общие каналы</div><div id="rlist"></div>
+      <div class="sec">Общие каналы</div><div id="rlist"></div></div>
+      <div class="sec">Все сталкеры<span id="stcount" class="dim"></span></div><div id="stlist" class="dim">Загрузка…</div>
     </section>
+    <div id="chat-empty">Выберите контакт или канал,<br>чтобы начать переписку</div>
 
     <section id="chat">
       <div id="chead"><button class="btn" id="back" type="button">Назад</button><strong id="ct"></strong></div>
@@ -290,25 +374,54 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
     <div id="sheet" hidden></div>
     <div id="toast" hidden></div>
   </main>
-  <nav><button type="button" id="n-map" class="on"><i class="sq"></i>Карта</button><button type="button" id="n-info"><i class="sq"></i>Информация</button><button type="button" id="n-chats"><i class="sq"></i>Чаты<span class="bdg" id="nbadge" hidden>0</span></button><span class="clk" id="clk"></span></nav>
+  <nav><button type="button" id="n-map" class="on"><i class="sq"></i>План</button><button type="button" id="n-notes"><i class="sq"></i>Журнал</button><button type="button" id="n-chats"><i class="sq"></i>Контакты<span class="bdg" id="nbadge" hidden>0</span></button><button type="button" id="n-fac"><i class="sq"></i>Ранги</button><button type="button" id="n-prof"><i class="sq"></i>Данные</button><span class="clk" id="clk"></span></nav>
 </div>
+<div class="bz-bot"></div>
+</div>
+<div class="bz-r"><button class="hw red" id="hw-red" type="button" aria-label="Назад"></button><button class="hw green" id="hw-green" type="button" aria-label="Уведомления"></button><div class="dpad"><button id="dp-u" type="button" aria-label="Вверх"></button><button id="dp-l" type="button" aria-label="Влево"></button><button id="dp-c" type="button" aria-label="ОК"></button><button id="dp-r" type="button" aria-label="Вправо"></button><button id="dp-d" type="button" aria-label="Вниз"></button></div></div>
 </div>
 <input type="file" id="pick" accept="image/*" hidden>
 <script>
 var $=function(i){return document.getElementById(i)};
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 var LN=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.LocalNotifications:null;
+if(NATIVE&&LN&&LN.createChannel){try{LN.createChannel({id:"pda",name:"PDA-Contact",description:"Сообщения и события",importance:4,visibility:1,vibration:true})}catch(e){}}
 var APK_URL="https://github.com/goryachevmatvey812/PDA/releases/latest/download/PDA-Contact.apk";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
-function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
+function toast(t){if(/Не удалось|ошибк|Нет связи|запрещ|Нет доступа/i.test(t))play("err");var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
 var auth,db,FV,user=null,prof={},isAdmin=false,pendingName="",subs=[];
 var COL={yellow:"#e6c229",green:"#3fae5a",red:"#d6453d",blue:"#3b82f6"};
+
+/* ---------- звуки ---------- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}return AC}
+function tone(f,t0,d,type,g){
+  var a=ac();if(!a)return;var vol=(typeof ns==="object"&&ns)?ns.vol/10:.6;if(!vol)return;
+  var o=a.createOscillator(),v=a.createGain(),t=a.currentTime+t0;
+  o.type=type||"square";o.frequency.setValueAtTime(f,t);
+  v.gain.setValueAtTime(0.0001,t);v.gain.linearRampToValueAtTime((g||.2)*vol,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+d+.03);
+}
+var SND={
+  click:function(){tone(1800,0,.04,"square",.10)},
+  tab:function(){tone(900,0,.05,"square",.12);tone(1300,.05,.05,"square",.10)},
+  send:function(){tone(700,0,.06,"triangle",.2);tone(1100,.06,.09,"triangle",.2)},
+  msg:function(){tone(880,0,.12,"sine",.3);tone(1320,.13,.2,"sine",.3)},
+  near:function(){tone(520,0,.09,"square",.18);tone(520,.15,.09,"square",.18);tone(780,.3,.16,"square",.18)},
+  ok:function(){tone(660,0,.1,"sine",.26);tone(990,.1,.1,"sine",.26);tone(1320,.2,.2,"sine",.26)},
+  err:function(){tone(240,0,.16,"sawtooth",.22);tone(170,.17,.24,"sawtooth",.22)}
+};
+function play(n){if(typeof ns==="object"&&ns&&!ns.snd)return;try{if(SND[n])SND[n]()}catch(e){}}
+document.addEventListener("click",function(e){
+  ac();var b=e.target.closest?e.target.closest("button,.btn,.ct,.row,a.btn"):null;
+  if(b&&!b.closest("nav")&&!b.closest("#rot"))play("click");
+},true);
 
 /* ---------- сеть ---------- */
 function net(){var on=navigator.onLine;$("net").textContent=on?"в сети":"офлайн";$("net").className="pill"+(on?"":" off");$("led-g").classList.toggle("on",on);$("led-r").classList.toggle("on",!on)}
 window.addEventListener("online",net);window.addEventListener("offline",net);
-function clk(){var d=new Date(),p=function(n){return ("0"+n).slice(-2)};$("clk").innerHTML=p(d.getHours())+":"+p(d.getMinutes())+"<br>"+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+function clk(){var d=new Date(),p=function(n){return ("0"+n).slice(-2)};$("clk").innerHTML=p(d.getHours())+":"+p(d.getMinutes())+"&nbsp;&nbsp;"+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
 setInterval(clk,15000);clk();net();
 
 /* ---------- запуск ---------- */
@@ -380,12 +493,15 @@ function teardown(){
   if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
   sharing=false;others={};
   if(map){Object.keys(pinObjs).forEach(function(k){map.removeLayer(pinObjs[k])});Object.keys(oMarkers).forEach(function(k){map.removeLayer(oMarkers[k])});if(meMarker){map.removeLayer(meMarker);map.removeLayer(meAcc);meMarker=null}}
+  Object.keys(trailLines).forEach(function(k){try{map.removeLayer(trailLines[k])}catch(e){}});trailLines={};trails={};if(myLine){try{map.removeLayer(myLine)}catch(e){}myLine=null}myTrail=[];
   pinObjs={};pinData={};oMarkers={};marks={};pos=null;closeChat();closeSheet();
 }
 function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
   initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();
   if(prof.share)startShare();
+  presence();
+  setTimeout(function(){if(user&&!sharing&&!ls("zt_asked")){ls("zt_asked",1);$("bShare").click()}},1500);
 }
 function subscribeAll(){
   var u=db.collection("users").doc(user.uid);
@@ -405,14 +521,20 @@ function subscribeAll(){
 
 /* ---------- вкладки ---------- */
 function tab(id){
-  curTab=id;setPath();
+  curTab=id;setPath();play("tab");
   ["s-map","s-info","s-chats"].forEach(function(s){$(s).classList.toggle("on",s===id)});
-  ["map","info","chats"].forEach(function(k){$("n-"+k).classList.toggle("on","s-"+k===id)});
+  navMark();
   closeChat();closeSheet();
   if(id==="s-map"&&map)setTimeout(function(){map.invalidateSize()},30);
-  if(id==="s-chats"){renderNearby();renderDialogs()}
+  if(id==="s-chats"){renderNearby();renderDialogs();loadStalkers()}
 }
-$("n-map").onclick=function(){tab("s-map")};$("n-info").onclick=function(){tab("s-info")};$("n-chats").onclick=function(){tab("s-chats")};
+function navMark(){
+  var on=curTab==="s-map"?"n-map":curTab==="s-chats"?"n-chats":({notes:"n-notes",fac:"n-fac",prof:"n-prof"}[infoPane]||"n-prof");
+  ["n-map","n-notes","n-chats","n-fac","n-prof"].forEach(function(i){$(i).classList.toggle("on",i===on)});
+}
+function infoGo(p){tab("s-info");var b=document.querySelector('.sub button[data-p="'+p+'"]');if(b)b.click()}
+$("n-map").onclick=function(){tab("s-map")};$("n-chats").onclick=function(){tab("s-chats")};
+$("n-notes").onclick=function(){infoGo("notes")};$("n-fac").onclick=function(){infoGo("fac")};$("n-prof").onclick=function(){infoGo("prof")};
 function sheet(html,bind){var s=$("sheet");s.innerHTML='<button class="btn x" type="button" id="sx">✕</button>'+html;s.hidden=false;$("sx").onclick=closeSheet;if(bind)bind(s)}
 function closeSheet(){$("sheet").hidden=true;$("sheet").innerHTML=""}
 
@@ -447,7 +569,7 @@ function initMap(){
   map.attributionControl.setPrefix(false);
   osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
   sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar, Earthstar Geographics"});
-  osm.addTo(map);L.control.zoom({position:"bottomleft"}).addTo(map);
+  osm.addTo(map);L.control.zoom({position:"topright"}).addTo(map);
   map.on("click",onMapClick);
   $("colrow").innerHTML=PAL.map(function(c){return '<button type="button" class="sw'+(c===color?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Цвет"></button>'}).join("")+'<input type="color" id="cc" value="'+color+'" aria-label="Свой цвет">';
   Array.prototype.forEach.call($("colrow").querySelectorAll(".sw"),function(b){b.onclick=function(){setColor(b.getAttribute("data-c"))}});
@@ -496,10 +618,12 @@ function onPos(p){
   var first=!pos;
   pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
   var ll=[pos.lat,pos.lon];
+  var lp0=myTrail[myTrail.length-1];
+  if(!lp0||dist({lat:lp0[0],lon:lp0[1]},pos)>6){myTrail.push(ll);if(myTrail.length>150)myTrail.shift();if(myTrail.length>1){if(myLine)myLine.setLatLngs(myTrail);else myLine=L.polyline(myTrail,{color:"#c4a032",weight:2,opacity:.8,dashArray:"2 6",interactive:false}).addTo(map)}}
   if(!meMarker){meAcc=L.circle(ll,{radius:pos.acc,color:"#c4a032",weight:1,fillOpacity:.1,interactive:false}).addTo(map);meMarker=L.marker(ll,{icon:meIcon(),zIndexOffset:1000}).addTo(map);meMarker.bindTooltip(esc(prof.callsign)+" (вы)")}
   else{meMarker.setLatLng(ll);meAcc.setLatLng(ll);meAcc.setRadius(pos.acc)}
   if(first)map.setView(ll,15);
-  if(sharing&&Date.now()-lastPush>15000)pushLoc();
+  if(sharing){var mvd=lastPushPos?dist(lastPushPos,pos):1e9,el=Date.now()-lastPush;if(el>30000||(mvd>20&&el>6000))pushLoc()}
   renderNearby();
 }
 function startWatch(){
@@ -509,7 +633,7 @@ function startWatch(){
 }
 $("bLoc").onclick=function(){if(watchId==null)startWatch();else if(pos)map.setView([pos.lat,pos.lon],Math.max(map.getZoom(),15))};
 function pushLoc(){
-  if(!sharing||!pos)return;lastPush=Date.now();
+  if(!sharing||!pos)return;lastPush=Date.now();lastPushPos={lat:pos.lat,lon:pos.lon};
   db.collection("locations").doc(user.uid).set({lat:pos.lat,lon:pos.lon,acc:pos.acc,t:Date.now(),name:prof.callsign,fid:prof.factionName||null}).catch(function(){});
 }
 function startShare(){
@@ -517,7 +641,7 @@ function startShare(){
   db.collection("users").doc(user.uid).set({share:true},{merge:true});
   startWatch();pushLoc();
   if(!othersUnsub)othersUnsub=db.collection("locations").where("t",">",Date.now()-600000).onSnapshot(function(s){
-    s.docChanges().forEach(function(ch){var id=ch.doc.id;if(id===user.uid)return;if(ch.type==="removed")delete others[id];else others[id]=ch.doc.data()});
+    s.docChanges().forEach(function(ch){var id=ch.doc.id;if(id===user.uid)return;if(ch.type==="removed"){delete others[id];delete trails[id]}else{var d=ch.doc.data();others[id]=d;var tr=trails[id]=trails[id]||[],lp=tr[tr.length-1];if(!lp||dist({lat:lp[0],lon:lp[1]},d)>8){tr.push([d.lat,d.lon]);if(tr.length>80)tr.shift()}}});
     renderOthers();renderNearby();
   },function(){});
 }
@@ -526,13 +650,15 @@ function stopShare(){
   db.collection("users").doc(user.uid).set({share:false},{merge:true});
   db.collection("locations").doc(user.uid).delete().catch(function(){});
   if(othersUnsub){othersUnsub();othersUnsub=null}
-  others={};renderOthers();renderNearby();
+  others={};trails={};renderOthers();renderNearby();
 }
 $("bShare").onclick=function(){
   if(sharing){stopShare();if($("i-prof"))renderProfile();return}
   sheet('<h2>Показывать меня другим?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока видимость включена и приложение открыто. Вы тоже увидите их. Отключить можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
     $("shOn").onclick=function(){startShare();closeSheet();if($("i-prof"))renderProfile()};$("shNo").onclick=closeSheet});
 };
+var NEAR_M=10000;
+function fmtD(d){return d>=1000?(d/1000).toFixed(1)+" км":Math.round(d)+" м"}
 function lvLabel(v){return v<=-8?"заклятый враг":v<=-4?"враг":v<0?"неприязнь":v===0?"нейтрал":v<=3?"симпатия":v<=7?"друг":"союзник"}
 function lvCol(v){return v<0?COL.red:(v>0?COL.blue:COL.yellow)}
 function mv(x){return typeof x.v==="number"?x.v:({green:7,yellow:0,red:-7}[x.c]||0)}
@@ -556,25 +682,30 @@ function contactRow(attrs,name,dot,fields,photo){
 }
 function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
 function activeOthers(){var out=[],now=Date.now();Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-600000)out.push(Object.assign({id:id},o))});return out}
+var trails={},trailLines={},myTrail=[],myLine=null,lastPushPos=null;
 function renderOthers(){
-  var act=activeOthers(),seen={};
+  if(!map)return;
+  var act=activeOthers(),seen={},now=Date.now();
   act.forEach(function(o){
-    seen[o.id]=1;var rc=relCols(o.id),ll=[o.lat,o.lon];
-    var ic=L.divIcon({className:"",html:'<div class="udot" style="background:'+rc.fill+';box-shadow:0 0 0 2px '+rc.ring+'"></div><span class="ulbl">'+esc(o.name)+'</span>',iconSize:[16,16],iconAnchor:[8,8]});
+    seen[o.id]=1;var rc=relCols(o.id),ll=[o.lat,o.lon],old=now-o.t>120000,dd=pos?dist(pos,o):null;
+    var lbl=esc(o.name)+(dd!=null?" · "+fmtD(dd):"");
+    var ic=L.divIcon({className:"",html:'<div class="udot" style="background:'+rc.fill+';box-shadow:0 0 0 2px '+rc.ring+(old?';opacity:.45':'')+'"></div><span class="ulbl"'+(old?' style="opacity:.55"':'')+'>'+lbl+'</span>',iconSize:[16,16],iconAnchor:[8,8]});
     if(oMarkers[o.id]){oMarkers[o.id].setLatLng(ll);oMarkers[o.id].setIcon(ic)}
     else{var m=L.marker(ll,{icon:ic,bubblingMouseEvents:false}).addTo(map);m.on("click",function(){userSheet(o.id)});oMarkers[o.id]=m}
+    var tr=trails[o.id]||[];
+    if(tr.length>1){if(trailLines[o.id]){trailLines[o.id].setLatLngs(tr);trailLines[o.id].setStyle({color:rc.fill})}else trailLines[o.id]=L.polyline(tr,{color:rc.fill,weight:2,opacity:.75,dashArray:"4 5",interactive:false}).addTo(map)}
   });
-  Object.keys(oMarkers).forEach(function(id){if(!seen[id]){map.removeLayer(oMarkers[id]);delete oMarkers[id]}});
+  Object.keys(oMarkers).forEach(function(id){if(!seen[id]){map.removeLayer(oMarkers[id]);delete oMarkers[id];if(trailLines[id]){map.removeLayer(trailLines[id]);delete trailLines[id]}}});
 }
 setInterval(function(){if(map&&user){renderOthers();renderNearby()}},30000);
-function nearList(){return pos?activeOthers().map(function(o){o.d=dist(pos,o);return o}).filter(function(o){return o.d<=100}).sort(function(a,b){return a.d-b.d}):[]}
+function nearList(){return pos?activeOthers().map(function(o){o.d=dist(pos,o);return o}).filter(function(o){return o.d<=NEAR_M}).sort(function(a,b){return a.d-b.d}):[]}
 function renderNearby(){
   var l=nearList(),b=$("nbadge");nearCheck(l);b.hidden=!l.length;b.textContent=l.length;$("n-chats").classList.toggle("hot",l.length>0);
   if(!$("nearby"))return;
   if(!sharing){$("nearby").className="dim";$("nearby").textContent="Включите видимость на карте, чтобы видеть других.";return}
   if(!l.length){$("nearby").className="dim";$("nearby").textContent="Рядом никого нет.";return}
   $("nearby").className="";
-  $("nearby").innerHTML=l.map(function(o){return contactRow('data-u="'+o.id+'"',o.name,lvCol(relLevel(o.id)),[["группа",o.fid||"—"],["отношение",lvLabel(relLevel(o.id))],["расстояние","≈ "+Math.round(o.d)+" м"]])}).join("");
+  $("nearby").innerHTML=l.map(function(o){return contactRow('data-u="'+o.id+'"',o.name,lvCol(relLevel(o.id)),[["группа",o.fid||"—"],["отношение",lvLabel(relLevel(o.id))],["расстояние","≈ "+fmtD(o.d)]])}).join("");
   Array.prototype.forEach.call($("nearby").querySelectorAll(".ct"),function(b){b.onclick=function(){userSheet(b.getAttribute("data-u"))}});
 }
 function setFacPerson(uid,name,v){
@@ -609,11 +740,11 @@ $("bApp").onclick=function(){
 };
 
 /* ---------- информация ---------- */
-var PATHN={"s-map":"Карта","s-info":"Информация","s-chats":"Чаты"},curTab="s-map";
-function setPath(){$("hn").textContent=(prof.callsign||"")+"\\"+PATHN[curTab]}
+var PATHN={"s-map":"План","s-info":"Данные","s-chats":"Контакты"},curTab="s-map";
+function setPath(){var n=curTab==="s-info"?({prof:"Данные",fac:"Ранги",notes:"Журнал"}[infoPane]||"Данные"):PATHN[curTab];$("hn").textContent=(prof.callsign||"")+"\\"+n}
 var infoPane="prof",notes=[],attNote={img:"",audio:""};
 Array.prototype.forEach.call(document.querySelectorAll(".sub button"),function(b){b.onclick=function(){
-  infoPane=b.getAttribute("data-p");
+  infoPane=b.getAttribute("data-p");setPath();navMark();
   Array.prototype.forEach.call(document.querySelectorAll(".sub button"),function(x){x.classList.toggle("on",x===b)});
   ["prof","fac","notes"].forEach(function(p){$("i-"+p).hidden=p!==infoPane});
   if(infoPane==="prof")renderProfile();if(infoPane==="fac")renderFaction();if(infoPane==="notes")renderNotes();
@@ -819,20 +950,40 @@ function sendMsg(c,text,img,audio){
 }
 $("form").onsubmit=function(e){
   e.preventDefault();var v=$("in").value.trim();if(!ctx||(!v&&!att.img&&!att.audio))return;
-  sendMsg(ctx,v,att.img,att.audio);$("in").value="";att={img:"",audio:""};showAtt();
+  play("send");sendMsg(ctx,v,att.img,att.audio);$("in").value="";att={img:"",audio:""};showAtt();
 };
-$("findb").onclick=function(){
-  var v=$("find").value.trim();if(!v)return;
-  db.collection("profiles").where("callsign","==",v).limit(5).get().then(function(s){
-    var a=s.docs.filter(function(d){return d.id!==user.uid});
-    $("findr").innerHTML=a.length?a.map(function(d){return contactRow('data-u="'+d.id+'" data-n="'+esc(d.data().callsign)+'"',d.data().callsign,COL.yellow,[["действие","написать"]],d.data().photo)}).join(""):'<div class="dim">Не найдено</div>';
-    Array.prototype.forEach.call($("findr").querySelectorAll(".ct"),function(b){b.onclick=function(){openDM(b.getAttribute("data-u"),b.getAttribute("data-n"))}});
-  }).catch(function(){$("findr").innerHTML='<div class="dim">Нужна связь с сервером</div>'});
-};
+var stalkers=[],stLoaded=0;
+function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"только что":m<60?m+" мин назад":m<1440?Math.floor(m/60)+" ч назад":Math.floor(m/1440)+" дн назад"}
+function loadStalkers(force){
+  if(!user)return;
+  if(!force&&Date.now()-stLoaded<60000&&stalkers.length){renderStalkers();return}
+  db.collection("profiles").orderBy("callsign").limit(150).get().then(function(sn){
+    stalkers=sn.docs.filter(function(d){return d.id!==user.uid}).map(function(d){return Object.assign({id:d.id},d.data())});
+    stLoaded=Date.now();renderStalkers();
+  }).catch(function(){$("stlist").className="dim";$("stlist").textContent="Нужна связь с сервером"});
+}
+function renderStalkers(){
+  var q=($("find").value||"").trim().toLowerCase(),now=Date.now();
+  var a=stalkers.filter(function(p){return !q||(p.callsign||"").toLowerCase().indexOf(q)>=0}).sort(function(x,y){var ox=now-(x.seen||0)<180000?1:0,oy=now-(y.seen||0)<180000?1:0;return (oy-ox)||((x.callsign||"")>(y.callsign||"")?1:-1)});
+  $("stcount").textContent=" · "+a.length;
+  if(!a.length){$("stlist").className="dim";$("stlist").textContent=q?"Никого не найдено":"Пока никого, кроме вас";return}
+  $("stlist").className="";
+  $("stlist").innerHTML=a.map(function(p){
+    var on=now-(p.seen||0)<180000,o=others[p.id],d=pos&&o&&o.lat?dist(pos,o):null;
+    var f=[["группа",p.factionName||"—"],["статус",on?"в сети":(p.seen?"был(а) "+ago(p.seen):"давно не заходил(а)")],["отношение",lvLabel(relLevel(p.id))]];
+    if(d!=null)f.push(["расстояние",fmtD(d)]);
+    return contactRow('data-u="'+p.id+'"',p.callsign||"?",on?COL.green:"#555a63",f,p.photo);
+  }).join("");
+  Array.prototype.forEach.call($("stlist").querySelectorAll(".ct"),function(b){b.onclick=function(){userSheet(b.getAttribute("data-u"))}});
+}
+$("findb").onclick=function(){loadStalkers(true)};
+$("find").oninput=function(){$("normal").hidden=!!$("find").value.trim();renderStalkers()};
+function presence(){if(user)db.collection("profiles").doc(user.uid).set({seen:Date.now()},{merge:true}).catch(function(){})}
+setInterval(function(){if(user&&!document.hidden)presence()},60000);
 
 
 /* ---------- уведомления ---------- */
-var NS_DEF={sys:false,dm:true,rooms:false,near:true,fac:true,vib:true};
+var NS_DEF={sys:false,dm:true,rooms:false,near:true,fac:true,vib:true,snd:true,vol:6};
 var ns=Object.assign({},NS_DEF,ls("zt_ns")||{}),feed=[],feedUn=0,seenNear={},nearSeeded=false,facUnsub=null,admUnsub=null,roomUnsubs=[],peopleUnsub=null,fpeople={};
 function nsSave(){ls("zt_ns",ns)}
 function feedLoad(){feed=ls("zt_feed_"+user.uid)||[];feedUn=feed.filter(function(f){return !f.r}).length;bellUpd()}
@@ -840,10 +991,11 @@ function feedSave(){ls("zt_feed_"+user.uid,feed.slice(0,50))}
 function bellUpd(){var b=$("bbadge");b.hidden=!feedUn;b.textContent=feedUn}
 function notify(kind,title,body,target,tag){
   if(!user)return;
+  play(kind==="near"?"near":(kind==="fac"||kind==="sys"?"ok":"msg"));
   feed.unshift({k:kind,t:title,b:body||"",ts:Date.now(),g:target||null,r:0});feed=feed.slice(0,50);feedUn++;feedSave();bellUpd();
   toast(title+(body?": "+body:""));
   if(ns.vib&&navigator.vibrate){try{navigator.vibrate([120,60,120])}catch(e){}}
-  if(NATIVE&&LN&&ns.sys&&document.hidden){try{LN.schedule({notifications:[{id:Math.floor(Date.now()%2147483647),title:title,body:body||"",extra:{g:target||null}}]})}catch(e){}return}
+  if(NATIVE&&LN&&ns.sys&&document.hidden){try{LN.schedule({notifications:[{id:Math.floor(Date.now()%2147483647),title:title,body:body||"",channelId:"pda",extra:{g:target||null}}]})}catch(e){}return}
   if(ns.sys&&("Notification" in window)&&Notification.permission==="granted"&&document.hidden){
     var o={body:body||"",tag:tag||kind,icon:"icon-192.png",badge:"icon-192.png",renotify:true,data:{g:target||null}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,o)}).catch(function(){try{new Notification(title,o)}catch(e){}});
@@ -889,7 +1041,7 @@ function roomWatch(){
 }
 function nearCheck(l){
   if(!pos)return;var cur={};
-  l.forEach(function(o){cur[o.id]=1;if(nearSeeded&&!seenNear[o.id]&&ns.near)notify("near","Рядом: "+o.name,"≈ "+Math.round(o.d)+" м",{t:"near"},"near-"+o.id);seenNear[o.id]=1});
+  l.forEach(function(o){cur[o.id]=1;if(nearSeeded&&!seenNear[o.id]&&ns.near)notify("near","Рядом: "+o.name,"≈ "+fmtD(o.d),{t:"near"},"near-"+o.id);seenNear[o.id]=1});
   Object.keys(seenNear).forEach(function(k){if(!cur[k])delete seenNear[k]});nearSeeded=true;
 }
 function watchFaction(){
@@ -917,10 +1069,11 @@ function nsHTML(){
   function cb(k,t){return '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" data-ns="'+k+'" style="width:auto"'+(ns[k]?' checked':'')+'> '+t+'</label>'}
   return '<div class="sec">Уведомления</div><div class="card"><div class="gap"><button class="btn'+(on?'':' pri')+'" id="nsys" type="button">'+(on?'Системные уведомления: включены':'Включить системные уведомления')+'</button></div>'+
    (perm==="denied"?'<div class="err">Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.</div>':'')+
-   cb("dm","Личные сообщения")+cb("rooms","Общие каналы")+cb("near","Кто-то рядом (до 100 м)")+cb("fac","Группировки")+cb("vib","Вибрация")+
+   cb("dm","Личные сообщения")+cb("rooms","Общие каналы")+cb("near","Кто-то рядом (до 10 км)")+cb("fac","Группировки")+cb("vib","Вибрация")+cb("snd","Звуки")+'<label>Громкость<input type="range" id="vol" min="0" max="10" value="'+ns.vol+'"></label>'+
    '<div class="dim" style="font-size:12px;margin-top:6px">Уведомления приходят, пока приложение запущено, в том числе в фоне. Колокольчик вверху хранит последние 50 событий.</div></div>';
 }
 function bindNS(){
+  if($("vol")){$("vol").oninput=function(){ns.vol=+$("vol").value;nsSave()};$("vol").onchange=function(){play("msg")}}
   Array.prototype.forEach.call(document.querySelectorAll("[data-ns]"),function(c){c.onchange=function(){var k=c.getAttribute("data-ns");ns[k]=c.checked;nsSave();if(k==="rooms")roomWatch()}});
   $("nsys").onclick=function(){
     if(NATIVE&&LN){
@@ -935,6 +1088,20 @@ function bindNS(){
 }
 if(NATIVE&&LN&&LN.addListener){LN.addListener("localNotificationActionPerformed",function(e){var g=e.notification&&e.notification.extra&&e.notification.extra.g;if(g&&user)go(g)})}
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.open&&user)go(e.data.open.g)})}
+
+/* ---------- кнопки корпуса КПК ---------- */
+function activeScroller(){if($("chat").classList.contains("on"))return $("msgs");var s=document.querySelector(".scr.on");return s&&s.id!=="s-map"?s:null}
+function navStep(d){var ids=["n-map","n-notes","n-chats","n-fac","n-prof"],c=0;ids.forEach(function(x,i){if($(x).classList.contains("on"))c=i});$(ids[(c+d+ids.length)%ids.length]).click()}
+$("dp-u").onclick=function(){var s=activeScroller();if(s)s.scrollBy({top:-90,behavior:"smooth"})};
+$("dp-d").onclick=function(){var s=activeScroller();if(s)s.scrollBy({top:90,behavior:"smooth"})};
+$("dp-l").onclick=function(){if(user)navStep(-1)};
+$("dp-r").onclick=function(){if(user)navStep(1)};
+$("dp-c").onclick=function(){if(user&&curTab==="s-map")$("bLoc").click()};
+$("hw-red").onclick=function(){if(!user)return;if(!$("sheet").hidden)closeSheet();else if(ctx)closeChat();else tab("s-map")};
+$("hw-green").onclick=function(){if(user)$("bell").click()};
+$("rotgo").onclick=function(){document.documentElement.classList.add("noRot")};
+try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){})}catch(e){}
+document.addEventListener("click",function(){try{if(screen.orientation&&screen.orientation.lock&&document.fullscreenElement)screen.orientation.lock("landscape").catch(function(){})}catch(e){}},{once:true});
 
 if(NATIVE){$("goog").hidden=true;$("bApp").hidden=true}
 if(!NATIVE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}
