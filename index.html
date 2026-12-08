@@ -166,6 +166,58 @@ main{order:3}
 .bars p{display:flex;gap:2px;margin:0}
 .bars i{display:block;width:6px;height:14px;background:#262830}
 .bars i.r{background:#a82a2e}.bars i.o{background:#c8861a}.bars i.g{background:#1f6a3a}
+#splash{flex:1;display:grid;place-items:center;color:var(--dim);font:14px var(--mono)}
+
+.leaflet-attribution-flag{display:none!important}
+/* ---- v6: корпус КПК по референсам ---- */
+:root{--bg:#0d0e12;--panel:#14151b;--line:#262833;--text:#cdd0d6;--dim:#6f7380;--acc:#e29b1c;--tab:#2e3346;--tab2:#262a3b}
+html,body{background:#0a0a0b}
+#root{padding:0 10px 10px;border-radius:22px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(150deg,#b4b6b6,#8a8d8e 38%,#a2a4a4 62%,#767979);box-shadow:inset 0 0 0 2px #cfd1d1,inset 0 0 0 4px #6b6e6e,inset 0 -6px 14px rgba(0,0,0,.35)}
+.bz-top{height:26px;display:flex;align-items:center;gap:7px;padding:0 6px;position:relative;flex:none}
+.bz-top::after{content:"";position:absolute;left:50%;top:6px;width:38%;height:14px;transform:translateX(-50%);background:linear-gradient(#26282b,#111214);border-radius:7px;box-shadow:inset 0 1px 0 #55585b}
+.led{width:14px;height:6px;border-radius:2px;background:#2a1212;box-shadow:inset 0 0 2px #000,0 0 0 1px #5b5e5e;position:relative;z-index:1}
+.led.g{background:#10240f}
+.led.r.on{background:#ff4040;box-shadow:0 0 7px #ff4040,0 0 0 1px #5b5e5e}
+.led.g.on{background:#43e05a;box-shadow:0 0 7px #43e05a,0 0 0 1px #5b5e5e}
+#auth,#app{background:var(--bg);border:3px solid #17181c;border-radius:8px;box-shadow:0 0 0 2px #4d5050,inset 0 0 0 1px #30323b,inset 0 0 44px rgba(0,0,0,.55)}
+header{order:1;background:linear-gradient(#34364a,#25273a);border-bottom:1px solid #0a0b0e}
+main{order:2}
+nav{order:3;display:flex;grid-template-columns:none;gap:0;padding:0;margin:6px;border:1px solid #2a2c35;border-radius:5px;background:#0e0f13;box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+nav button{clip-path:none;background:transparent;border:0;flex:1;padding:11px 2px;font:12px var(--mono);color:#8b8f99;text-align:center;box-shadow:none;position:relative;white-space:nowrap}
+nav button.on{background:transparent;color:var(--acc);box-shadow:none}
+nav button+button::before{content:"//";position:absolute;left:-5px;color:#4a4d57}
+nav .bdg{display:none}
+.sq{display:inline-block;width:7px;height:7px;background:#3a3d46;margin-right:4px;vertical-align:middle}
+nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
+.clk{padding:0 9px;display:grid;place-items:center;font:11px/1.25 var(--mono);color:#b8bcc6;border-left:1px solid #2a2c35;text-align:center;white-space:nowrap}
+.sec{background:linear-gradient(#34364a,#26283a);color:#d3d6de;font:13px var(--sans);text-transform:none;padding:5px 9px;margin:14px 0 8px;border-radius:2px}
+.sec::before{content:"#root/";color:#6c7088}
+.btn{background:var(--tab);border-color:#434a66}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#14120d}
+.ct{display:grid;grid-template-columns:1fr 84px;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #20222b;padding:8px 2px;color:var(--text);font-family:var(--sans);cursor:pointer}
+.ct:active{background:#14151b}
+.ct .n{font:500 15px var(--sans);color:#e3e5ea;display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.ct .f{display:grid;grid-template-columns:88px 1fr;font:12px/1.5 var(--sans)}
+.ct .f span{color:#6f7380}.ct .f b{font-weight:400;color:#c3c6ce;overflow-wrap:anywhere}
+.ct .ph{width:84px;height:62px;background:#0a0b0e;border:1px solid #2a2c35;object-fit:cover;display:grid;place-items:center;color:#5a5e6b;font:600 22px var(--mono)}
+.dotg{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 4px currentColor}
+.rk{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid #20222b}
+.rk-l{display:flex;gap:8px;align-items:center;min-width:0}
+.rk-l>b{font:400 22px var(--sans);color:#aab0c0;width:20px;flex:none}
+.rk-n{font:500 14px var(--sans);color:#e3e5ea;overflow-wrap:anywhere}.rk-s{font-size:11px;color:#6f7380}
+.rk .em{width:52px;height:38px;border:1px solid #2a2c35;background:#0a0b0e;object-fit:cover;display:grid;place-items:center;color:#5a5e6b;font:600 16px var(--mono)}
+.bars i{width:5px;height:15px;border-radius:2px}
+.bars i.g{background:#b9791a}
+
+/* ---- шкала отношений ---- */
+.rs{display:grid;grid-template-columns:repeat(21,1fr);gap:2px;height:32px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.rs i{background:#23252d;border-radius:2px}
+.rs i.r{background:#c0392b}.rs i.b{background:#3b82f6}.rs i.y{background:#e6c229}.rs i.z{background:#4a4630}
+.rsl{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--dim);margin-top:4px}
+.rsl b{color:var(--text);font-weight:400}
+.rsh{font:13px var(--sans);color:#aab0c0;margin:14px 0 6px}
+.rlab{font:12px var(--mono);color:var(--text);font-weight:400}
+.bars i.b{background:#3b82f6}.bars i.r{background:#c0392b}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -175,7 +227,9 @@ main{order:3}
 </head>
 <body>
 <div id="root">
-<section id="auth">
+<div class="bz-top"><i class="led r" id="led-r"></i><i class="led g on" id="led-g"></i></div>
+<div id="splash">Терминал · загрузка…</div>
+<section id="auth" hidden>
   <div><h1>Терминал</h1><div class="dim">Карта, группировки и чаты</div></div>
   <div class="setup" id="setup" hidden></div>
   <form id="af" novalidate>
@@ -183,6 +237,8 @@ main{order:3}
     <label id="l-name" hidden>Позывной<input id="an" maxlength="24" autocomplete="nickname"></label>
     <label>Электронная почта<input id="ae" type="email" autocomplete="email"></label>
     <label>Пароль<input id="ap" type="password" minlength="6" autocomplete="current-password"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="showp" style="width:auto"> Показать пароль</label>
+    <div class="dim" id="lastacc" style="font-size:13px"></div>
     <div class="err" id="aerr" role="alert"></div>
     <button class="btn pri" type="submit" id="asub">Войти</button>
     <button class="btn" type="button" id="goog">Войти через Google</button>
@@ -191,7 +247,7 @@ main{order:3}
 </section>
 
 <div id="app" hidden>
-  <header><strong id="hn"></strong><span class="pill" id="net">в сети</span></header>
+  <header><strong id="hn"></strong><span style="display:flex;gap:10px;align-items:center"><button class="btn" id="bell" type="button" style="padding:3px 9px;font-size:12px">Уведомления<span class="bdg" id="bbadge" hidden>0</span></button><span class="pill" id="net">в сети</span></span></header>
   <main>
     <section class="scr full on" id="s-map">
       <div id="mapwrap">
@@ -212,7 +268,7 @@ main{order:3}
     </section>
 
     <section class="scr" id="s-info">
-      <div class="sub"><button type="button" data-p="prof" class="on">Профиль</button><button type="button" data-p="fac">Группировка</button><button type="button" data-p="notes">Записи</button></div>
+      <div class="sub"><button type="button" data-p="prof" class="on">Данные</button><button type="button" data-p="fac">Группировка</button><button type="button" data-p="notes">Журнал</button></div>
       <div id="i-prof"></div><div id="i-fac" hidden></div><div id="i-notes" hidden></div>
     </section>
 
@@ -234,7 +290,7 @@ main{order:3}
     <div id="sheet" hidden></div>
     <div id="toast" hidden></div>
   </main>
-  <nav><button type="button" id="n-map" class="on">Карта</button><button type="button" id="n-info">Информация</button><button type="button" id="n-chats">Чаты<span class="bdg" id="nbadge" hidden>0</span></button></nav>
+  <nav><button type="button" id="n-map" class="on"><i class="sq"></i>Карта</button><button type="button" id="n-info"><i class="sq"></i>Информация</button><button type="button" id="n-chats"><i class="sq"></i>Чаты<span class="bdg" id="nbadge" hidden>0</span></button><span class="clk" id="clk"></span></nav>
 </div>
 </div>
 <input type="file" id="pick" accept="image/*" hidden>
@@ -244,11 +300,13 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
 var auth,db,FV,user=null,prof={},isAdmin=false,pendingName="",subs=[];
-var COL={yellow:"#e6c229",green:"#3fae5a",red:"#d6453d"};
+var COL={yellow:"#e6c229",green:"#3fae5a",red:"#d6453d",blue:"#3b82f6"};
 
 /* ---------- сеть ---------- */
-function net(){var on=navigator.onLine;$("net").textContent=on?"в сети":"офлайн";$("net").className="pill"+(on?"":" off")}
+function net(){var on=navigator.onLine;$("net").textContent=on?"в сети":"офлайн";$("net").className="pill"+(on?"":" off");$("led-g").classList.toggle("on",on);$("led-r").classList.toggle("on",!on)}
 window.addEventListener("online",net);window.addEventListener("offline",net);
+function clk(){var d=new Date(),p=function(n){return ("0"+n).slice(-2)};$("clk").innerHTML=p(d.getHours())+":"+p(d.getMinutes())+"<br>"+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+setInterval(clk,15000);clk();net();
 
 /* ---------- запуск ---------- */
 var cfg=window.FIREBASE_CONFIG||{};
@@ -259,10 +317,12 @@ if(typeof firebase==="undefined"||typeof L==="undefined"){
 }else{
   firebase.initializeApp(cfg);
   auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue;
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   db.enablePersistence({synchronizeTabs:true}).catch(function(){});
   auth.onAuthStateChanged(onUser);
 }
-function showSetup(t){$("setup").textContent=t;$("setup").hidden=false;$("af").hidden=true}
+function showSetup(t){$("auth").hidden=false;$("splash").hidden=true;$("setup").textContent=t;$("setup").hidden=false;$("af").hidden=true}
 
 /* ---------- вход ---------- */
 var mode="in";
@@ -285,20 +345,33 @@ $("forgot").onclick=function(){
   auth.sendPasswordResetEmail(m).then(function(){$("aerr").textContent="Письмо для сброса отправлено."}).catch(aerr);
 };
 
+var entered=false,notified={};
+function ls(k,v){try{if(v===undefined){var x=localStorage.getItem(k);return x?JSON.parse(x):null}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function saveProf(){if(user)ls("zt_prof_"+user.uid,prof)}
+function showLast(){var l=ls("zt_last");if(l){$("ae").value=l.email||"";$("lastacc").textContent="Последний аккаунт на этом устройстве: "+(l.name||"")+(l.email?" ("+l.email+")":"")}}
+$("showp").onchange=function(){$("ap").type=$("showp").checked?"text":"password"};
 function onUser(u){
-  user=u;
-  if(!u){teardown();$("app").hidden=true;$("auth").hidden=false;return}
+  user=u;$("splash").hidden=true;
+  if(!u){entered=false;teardown();$("app").hidden=true;$("auth").hidden=false;showLast();return}
   var uref=db.collection("users").doc(u.uid),pref=db.collection("profiles").doc(u.uid);
   var fb=pendingName||u.displayName||(u.email||"user").split("@")[0];
+  var cached=ls("zt_prof_"+u.uid);
+  if(cached){prof=cached;isAdmin=!!ls("zt_adm_"+u.uid);feedLoad();enter();entered=true}
   Promise.all([uref.get().catch(function(){return null}),pref.get().catch(function(){return null}),db.collection("admins").doc(u.uid).get().catch(function(){return null})]).then(function(r){
+    if(cached&&!r[0]&&!r[1])return;
     var ud=r[0]&&r[0].exists?r[0].data():{},pd=r[1]&&r[1].exists?r[1].data():{};
-    prof=Object.assign({},ud,pd);
-    if(!pd.callsign){prof.callsign=ud.callsign||fb;pref.set({callsign:prof.callsign},{merge:true})}
+    var np=Object.assign({},ud,pd);
+    if(!pd.callsign){np.callsign=ud.callsign||(cached&&cached.callsign)||fb;pref.set({callsign:np.callsign},{merge:true})}
     if(!r[0]||!r[0].exists)uref.set({email:u.email||"",createdAt:FV.serverTimestamp()},{merge:true});
-    isAdmin=!!(r[2]&&r[2].exists);pendingName="";enter();
+    prof=np;isAdmin=!!(r[2]&&r[2].exists);
+    saveProf();ls("zt_adm_"+u.uid,isAdmin?1:0);ls("zt_last",{email:u.email||"",name:prof.callsign});
+    pendingName="";
+    if(!entered){feedLoad();enter();entered=true}else{setPath();renderProfile();watchFaction();adminWatch()}
   });
 }
 function teardown(){
+  if(facUnsub){facUnsub();facUnsub=null}if(admUnsub){admUnsub();admUnsub=null}if(peopleUnsub){peopleUnsub();peopleUnsub=null}fpeople={};
+  roomUnsubs.forEach(function(f){f()});roomUnsubs=[];seenNear={};nearSeeded=false;
   subs.forEach(function(f){try{f()}catch(e){}});subs=[];
   if(othersUnsub){othersUnsub();othersUnsub=null}
   if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
@@ -308,7 +381,7 @@ function teardown(){
 }
 function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
-  initMap();subscribeAll();tab("s-map");renderProfile();renderRooms();
+  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();
   if(prof.share)startShare();
 }
 function subscribeAll(){
@@ -319,9 +392,12 @@ function subscribeAll(){
       else{pinData[id]=ch.doc.data();drawPin(id)}});
     if(pendingSel&&pinData[pendingSel]){selectPin(pendingSel);pendingSel=null}
   },function(){}));
-  subs.push(u.collection("marks").onSnapshot(function(s){marks={};s.forEach(function(d){marks[d.id]=d.data().c});renderOthers();renderNearby()},function(){}));
+  subs.push(u.collection("marks").onSnapshot(function(s){marks={};s.forEach(function(d){marks[d.id]=mv(d.data())});renderOthers();renderNearby()},function(){}));
   subs.push(u.collection("notes").orderBy("ts","desc").onSnapshot(function(s){notes=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(infoPane==="notes")renderNotes()},function(){}));
-  subs.push(db.collection("dms").where("members","array-contains",user.uid).onSnapshot(function(s){dms=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});renderDialogs()},function(){}));
+  var firstDm=true;
+  subs.push(db.collection("dms").where("members","array-contains",user.uid).onSnapshot(function(s){
+    if(!firstDm)s.docChanges().forEach(dmChange);firstDm=false;
+    dms=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});renderDialogs()},function(){}));
 }
 
 /* ---------- вкладки ---------- */
@@ -365,8 +441,9 @@ var PAL=["#e6c229","#3fae5a","#d6453d","#3b82f6","#ffffff","#c084fc"];
 function initMap(){
   if(map){setTimeout(function(){map.invalidateSize()},50);return}
   map=L.map("map",{zoomControl:false,worldCopyJump:true}).setView([25,20],2);
+  map.attributionControl.setPrefix(false);
   osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
-  sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"});
+  sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar, Earthstar Geographics"});
   osm.addTo(map);L.control.zoom({position:"bottomleft"}).addTo(map);
   map.on("click",onMapClick);
   $("colrow").innerHTML=PAL.map(function(c){return '<button type="button" class="sw'+(c===color?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Цвет"></button>'}).join("")+'<input type="color" id="cc" value="'+color+'" aria-label="Свой цвет">';
@@ -433,7 +510,7 @@ function pushLoc(){
   db.collection("locations").doc(user.uid).set({lat:pos.lat,lon:pos.lon,acc:pos.acc,t:Date.now(),name:prof.callsign,fid:prof.factionName||null}).catch(function(){});
 }
 function startShare(){
-  sharing=true;prof.share=true;$("bShare").textContent="Видимость: вкл";
+  sharing=true;prof.share=true;saveProf();$("bShare").textContent="Видимость: вкл";
   db.collection("users").doc(user.uid).set({share:true},{merge:true});
   startWatch();pushLoc();
   if(!othersUnsub)othersUnsub=db.collection("locations").where("t",">",Date.now()-600000).onSnapshot(function(s){
@@ -442,7 +519,7 @@ function startShare(){
   },function(){});
 }
 function stopShare(){
-  sharing=false;prof.share=false;$("bShare").textContent="Видимость: выкл";
+  sharing=false;prof.share=false;saveProf();$("bShare").textContent="Видимость: выкл";
   db.collection("users").doc(user.uid).set({share:false},{merge:true});
   db.collection("locations").doc(user.uid).delete().catch(function(){});
   if(othersUnsub){othersUnsub();othersUnsub=null}
@@ -453,13 +530,34 @@ $("bShare").onclick=function(){
   sheet('<h2>Показывать меня другим?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока видимость включена и приложение открыто. Вы тоже увидите их. Отключить можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
     $("shOn").onclick=function(){startShare();closeSheet();if($("i-prof"))renderProfile()};$("shNo").onclick=closeSheet});
 };
+function lvLabel(v){return v<=-8?"заклятый враг":v<=-4?"враг":v<0?"неприязнь":v===0?"нейтрал":v<=3?"симпатия":v<=7?"друг":"союзник"}
+function lvCol(v){return v<0?COL.red:(v>0?COL.blue:COL.yellow)}
+function mv(x){return typeof x.v==="number"?x.v:({green:7,yellow:0,red:-7}[x.c]||0)}
+function relV(r){return typeof r.v==="number"?r.v:({"союз":8,"нейтралитет":0,"война":-8}[r.t]||0)}
+function relLevel(id){return marks[id]!=null?marks[id]:(fpeople[id]?fpeople[id].v:0)}
+function relCols(id){var m=marks[id],f=fpeople[id]?fpeople[id].v:null;return {fill:m!=null?lvCol(m):(f!=null?lvCol(f):COL.yellow),ring:f!=null?lvCol(f):"rgba(255,255,255,.6)"}}
+function rsHTML(id,v){var h="";for(var i=-10;i<=10;i++)h+='<i data-i="'+i+'"></i>';return '<div class="rs" id="'+id+'" data-v="'+v+'">'+h+'</div>'}
+function rsPaint(el,v){Array.prototype.forEach.call(el.children,function(c){var i=+c.getAttribute("data-i");c.className=i===0?(v===0?"y":"z"):(i<0?(v<0&&i>=v?"r":""):(v>0&&i<=v?"b":""))});el.setAttribute("data-v",v)}
+function rsBind(id,onSet,onLive){
+  var el=$(id);if(!el)return;var down=false;
+  function val(e){var r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*21)-10;return Math.max(-10,Math.min(10,i))}
+  function live(e){var v=val(e);rsPaint(el,v);if(onLive)onLive(v)}
+  el.addEventListener("pointerdown",function(e){down=true;if(el.setPointerCapture)el.setPointerCapture(e.pointerId);live(e)});
+  el.addEventListener("pointermove",function(e){if(down)live(e)});
+  el.addEventListener("pointerup",function(e){if(!down)return;down=false;onSet(val(e))});
+  el.addEventListener("pointercancel",function(){down=false});
+  rsPaint(el,+el.getAttribute("data-v"));
+}
+function contactRow(attrs,name,dot,fields,photo){
+  return '<button type="button" class="ct" '+attrs+'><div><div class="n"><i class="dotg" style="background:'+dot+'"></i>'+esc(name)+'</div>'+fields.map(function(f){return '<div class="f"><span>'+f[0]+'</span><b>'+esc(f[1])+'</b></div>'}).join("")+'</div>'+(photo?'<img class="ph" src="'+photo+'" alt="">':'<div class="ph">'+esc((name||"?").charAt(0).toUpperCase())+'</div>')+'</button>';
+}
 function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
 function activeOthers(){var out=[],now=Date.now();Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-600000)out.push(Object.assign({id:id},o))});return out}
 function renderOthers(){
   var act=activeOthers(),seen={};
   act.forEach(function(o){
-    seen[o.id]=1;var c=COL[marks[o.id]||"yellow"],ll=[o.lat,o.lon];
-    var ic=L.divIcon({className:"",html:'<div class="udot" style="background:'+c+'"></div><span class="ulbl">'+esc(o.name)+'</span>',iconSize:[16,16],iconAnchor:[8,8]});
+    seen[o.id]=1;var rc=relCols(o.id),ll=[o.lat,o.lon];
+    var ic=L.divIcon({className:"",html:'<div class="udot" style="background:'+rc.fill+';box-shadow:0 0 0 2px '+rc.ring+'"></div><span class="ulbl">'+esc(o.name)+'</span>',iconSize:[16,16],iconAnchor:[8,8]});
     if(oMarkers[o.id]){oMarkers[o.id].setLatLng(ll);oMarkers[o.id].setIcon(ic)}
     else{var m=L.marker(ll,{icon:ic,bubblingMouseEvents:false}).addTo(map);m.on("click",function(){userSheet(o.id)});oMarkers[o.id]=m}
   });
@@ -468,29 +566,43 @@ function renderOthers(){
 setInterval(function(){if(map&&user){renderOthers();renderNearby()}},30000);
 function nearList(){return pos?activeOthers().map(function(o){o.d=dist(pos,o);return o}).filter(function(o){return o.d<=100}).sort(function(a,b){return a.d-b.d}):[]}
 function renderNearby(){
-  var l=nearList(),b=$("nbadge");b.hidden=!l.length;b.textContent=l.length;
+  var l=nearList(),b=$("nbadge");nearCheck(l);b.hidden=!l.length;b.textContent=l.length;$("n-chats").classList.toggle("hot",l.length>0);
   if(!$("nearby"))return;
   if(!sharing){$("nearby").className="dim";$("nearby").textContent="Включите видимость на карте, чтобы видеть других.";return}
   if(!l.length){$("nearby").className="dim";$("nearby").textContent="Рядом никого нет.";return}
   $("nearby").className="";
-  $("nearby").innerHTML=l.map(function(o){return '<button type="button" class="row" data-u="'+o.id+'"><span><strong><span class="dotc" style="background:'+COL[marks[o.id]||"yellow"]+'"></span>'+esc(o.name)+'</strong><small>≈ '+Math.round(o.d)+' м'+(o.fid?' · '+esc(o.fid):'')+'</small></span></button>'}).join("");
-  Array.prototype.forEach.call($("nearby").querySelectorAll(".row"),function(b){b.onclick=function(){userSheet(b.getAttribute("data-u"))}});
+  $("nearby").innerHTML=l.map(function(o){return contactRow('data-u="'+o.id+'"',o.name,lvCol(relLevel(o.id)),[["группа",o.fid||"—"],["отношение",lvLabel(relLevel(o.id))],["расстояние","≈ "+Math.round(o.d)+" м"]])}).join("");
+  Array.prototype.forEach.call($("nearby").querySelectorAll(".ct"),function(b){b.onclick=function(){userSheet(b.getAttribute("data-u"))}});
 }
+function setFacPerson(uid,name,v){
+  if(!prof.factionId)return;
+  var d={v:v,name:name||"?",by:user.uid,byName:prof.callsign,ts:Date.now()};
+  fpeople[uid]=d;renderOthers();renderNearby();
+  db.collection("factions").doc(prof.factionId).collection("people").doc(uid).set(d).catch(function(){toast("Не удалось сохранить (нужна связь).")});
+}
+function setMyMark(uid,v){marks[uid]=v;renderOthers();renderNearby();db.collection("users").doc(user.uid).collection("marks").doc(uid).set({v:v})}
 function userSheet(uid){
   var o=others[uid]||{},name=o.name||"Пользователь",d=pos&&o.lat?Math.round(dist(pos,o)):null;
   db.collection("profiles").doc(uid).get().then(function(s){return s.exists?s.data():{}}).catch(function(){return {}}).then(function(p){
-    sheet('<h2>'+esc(p.callsign||name)+'</h2><div class="hr">'+avatar(p.photo,p.callsign||name)+'<div>'+(p.factionName?'<span class="tag">'+esc(p.factionName)+'</span><br>':'')+(d!=null?'<span class="dim">≈ '+(d>=1000?(d/1000).toFixed(1)+' км':d+' м')+' от вас</span>':'')+'</div></div>'+
-      '<div class="gap"><button class="btn" data-m="green"><span class="dotc" style="background:'+COL.green+'"></span>Друг</button><button class="btn" data-m="yellow"><span class="dotc" style="background:'+COL.yellow+'"></span>Нейтрал</button><button class="btn" data-m="red"><span class="dotc" style="background:'+COL.red+'"></span>Враг</button></div><button class="btn pri" id="uw" type="button" style="width:100%">Написать</button>',function(s){
-      Array.prototype.forEach.call(s.querySelectorAll("[data-m]"),function(b){b.onclick=function(){var c=b.getAttribute("data-m");db.collection("users").doc(user.uid).collection("marks").doc(uid).set({c:c});toast("Метка изменена")}});
-      $("uw").onclick=function(){closeSheet();tab("s-chats");openDM(uid,p.callsign||name)};
-    });
+    var nm=p.callsign||name,hasF=!!prof.factionId,me=marks[uid]!=null?marks[uid]:0,fv=fpeople[uid]?fpeople[uid].v:0;
+    function row(id,lid,v,cap){return '<div class="rsh">'+cap+'</div>'+rsHTML(id,v)+'<div class="rsl"><span>враг</span><b id="'+lid+'"></b><span>друг</span></div>'}
+    sheet('<h2>'+esc(nm)+'</h2><div class="hr">'+avatar(p.photo,nm)+'<div>'+(p.factionName?'<span class="tag">'+esc(p.factionName)+'</span><br>':'')+(d!=null?'<span class="dim">≈ '+(d>=1000?(d/1000).toFixed(1)+" км":d+" м")+' от вас</span>':'')+'</div></div>'+
+      (hasF?row("rsF","rfl",fv,"Отношение группировки «"+esc(prof.factionName)+"» (видят её участники)"):'')+
+      row("rsM","rml",me,"Моё личное отношение")+
+      '<button class="btn pri" id="uw" type="button" style="width:100%;margin-top:12px">Написать</button>',function(){
+        function lab(id){return function(v){$(id).textContent=(v>0?"+":"")+v+" · "+lvLabel(v)}}
+        var lm=lab("rml");lm(me);rsBind("rsM",function(v){setMyMark(uid,v)},lm);
+        if(hasF){var lf=lab("rfl");lf(fv);rsBind("rsF",function(v){setFacPerson(uid,nm,v)},lf)}
+        $("uw").onclick=function(){closeSheet();tab("s-chats");openDM(uid,nm)};
+      });
   });
 }
 function avatar(photo,name){return photo?'<img class="av" src="'+photo+'" alt="">':'<div class="av">'+esc((name||"?").charAt(0).toUpperCase())+'</div>'}
 var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
 $("bApp").onclick=function(){
-  sheet('<h2>Приложение</h2><p class="dim">Android: скачайте установочный файл. Любой телефон: установите сайт как приложение.</p><div class="gap"><button class="btn pri" id="apk" type="button">Скачать для Android (APK)</button><button class="btn" id="pwa" type="button">Установить с сайта</button></div><div id="apkm" class="dim"></div>',function(){
-    $("apk").onclick=function(){fetch("terminal.apk",{method:"HEAD"}).then(function(r){if(r.ok){var a=document.createElement("a");a.href="terminal.apk";a.download="terminal.apk";document.body.appendChild(a);a.click();a.remove()}else $("apkm").textContent="Файл terminal.apk ещё не добавлен на сайт."}).catch(function(){$("apkm").textContent="Файл terminal.apk недоступен."})};
+  sheet('<h2>Скачать приложение</h2><p class="dim" style="font-size:13px">Android: скачайте файл и откройте его. Если телефон спросит, разрешите установку из этого источника.</p><div class="gap"><button class="btn pri" id="apk" type="button">Скачать для Android (APK)</button><button class="btn" id="pwa" type="button">Установить с сайта</button></div><div id="apkm" class="dim" style="font-size:13px"></div>',function(){
+    fetch("terminal.apk",{method:"HEAD"}).then(function(r){if(r.ok){var n=+r.headers.get("content-length");$("apkm").textContent="Файл готов"+(n?" · "+(n/1048576).toFixed(1)+" МБ":"")}else $("apkm").textContent="Файл terminal.apk ещё не загружен на сайт."}).catch(function(){});
+    $("apk").onclick=function(){fetch("terminal.apk",{method:"HEAD"}).then(function(r){if(r.ok){var a=document.createElement("a");a.href="terminal.apk";a.download="terminal.apk";document.body.appendChild(a);a.click();a.remove()}else $("apkm").textContent="Файл terminal.apk ещё не загружен на сайт."}).catch(function(){$("apkm").textContent="Файл terminal.apk недоступен."})};
     $("pwa").onclick=function(){if(dp){dp.prompt();dp=null}else $("apkm").textContent="Откройте меню браузера и выберите «Установить приложение» или «На экран Домой»."};
   });
 };
@@ -510,25 +622,38 @@ function renderProfile(){
   p.innerHTML='<div class="hr">'+avatar(prof.photo,prof.callsign)+'<div><strong>'+esc(prof.callsign)+'</strong>'+(isAdmin?'<br><span class="tag ok">администратор</span>':'')+(prof.factionName?'<br><span class="tag">'+esc(prof.factionName)+'</span>':'')+'</div></div>'+
    '<div class="gap"><button class="btn" id="phb" type="button">Сменить фото</button></div>'+
    '<label>Позывной<input id="pn" maxlength="24" value="'+esc(prof.callsign)+'"></label><div class="gap"><button class="btn" id="pns" type="button">Сохранить позывной</button></div>'+
-   statsHTML()+'<table><tbody><tr><td>Почта</td><td>'+esc(user.email||"—")+'</td></tr><tr><td>Видимость на карте</td><td>'+(sharing?"включена":"выключена")+'</td></tr></tbody></table>'+
-   '<div class="err" id="perr"></div><div class="gap"><button class="btn" id="out" type="button">Выйти</button><button class="btn dng" id="del" type="button">Удалить аккаунт</button></div>';
-  $("phb").onclick=function(){pickImage(function(f){shrink(f,256,.8).then(function(d){prof.photo=d;db.collection("profiles").doc(user.uid).set({photo:d},{merge:true});renderProfile()}).catch(function(){toast("Не удалось обработать фото")})})};
-  $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;setPath();db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
-  $("out").onclick=function(){auth.signOut()};
+   statsHTML()+nsHTML()+'<table><tbody><tr><td>Почта</td><td>'+esc(user.email||"—")+'</td></tr><tr><td>Видимость на карте</td><td>'+(sharing?"включена":"выключена")+'</td></tr></tbody></table>'+
+   '<div class="dim" style="font-size:12px">Вход сохраняется на этом устройстве, пока вы не нажмёте «Выйти».</div><div class="err" id="perr"></div><div class="gap"><button class="btn" id="out" type="button">Выйти</button><button class="btn dng" id="del" type="button">Удалить аккаунт</button></div>';
+  $("phb").onclick=function(){pickImage(function(f){shrink(f,256,.8).then(function(d){prof.photo=d;saveProf();db.collection("profiles").doc(user.uid).set({photo:d},{merge:true});renderProfile()}).catch(function(){toast("Не удалось обработать фото")})})};
+  $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;setPath();saveProf();db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
+  $("out").onclick=function(){auth.signOut()};bindNS();
   var armed=false;
   $("del").onclick=function(){
     if(!armed){armed=true;$("del").textContent="Нажмите ещё раз";setTimeout(function(){armed=false;if($("del"))$("del").textContent="Удалить аккаунт"},4000);return}
     var u=user;db.collection("locations").doc(u.uid).delete().catch(function(){});
-    u.delete().then(function(){db.collection("profiles").doc(u.uid).delete().catch(function(){})}).catch(function(e){aerr(e,"perr")});
+    u.delete().then(function(){ls("zt_prof_"+u.uid,null);ls("zt_adm_"+u.uid,null);db.collection("profiles").doc(u.uid).delete().catch(function(){})}).catch(function(e){aerr(e,"perr")});
   };
 }
 
 function statsHTML(){var c=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime):new Date(),d=Math.max(1,Math.ceil((Date.now()-c)/864e5));
   return '<div class="sec">Общее</div><div class="stats"><div><span>Время в Зоне</span><br>'+d+' дн.</div><div><span>Меток на карте</span><br>'+Object.keys(pinData).length+'</div><div><span>Записей</span><br>'+notes.length+'</div><div><span>Группировка</span><br>'+esc(prof.factionName||"—")+'</div></div>'}
-function seg(n,c){var h="";for(var i=0;i<8;i++)h+='<i'+(i<n?' class="'+c+'"':'')+'></i>';return h}
-function relBar(t){
-  var L=t==="война"?seg(8,"r"):(t==="нейтралитет"?seg(3,"o"):seg(0,"r")),R=t==="союз"?seg(8,"g"):(t==="нейтралитет"?seg(3,"o"):seg(0,"g"));
-  return '<div class="bars"><div><p>'+L+'</p>Враги</div><div><p>'+R+'</p>Друзья</div></div>'}
+function relBar(v){
+  v=typeof v==="number"?v:0;
+  function seg(n,c,rev){var h="";for(var i=0;i<10;i++){var on=rev?(i>=10-n):(i<n);h+='<i'+(on?' class="'+c+'"':'')+'></i>'}return h}
+  return '<div class="bars"><div><p>'+seg(Math.max(0,-v),"r",true)+'</p>Враги</div><div><p>'+seg(Math.max(0,v),"b",false)+'</p>Друзья</div></div>';
+}
+function rankRow(i,x,v){
+  var em=x.photo?'<img class="em" src="'+x.photo+'" alt="">':'<div class="em">'+esc((x.name||"?").charAt(0).toUpperCase())+'</div>';
+  return '<div class="rk"><div class="rk-l"><b>'+i+'</b><div><div class="rk-n">«'+esc(x.name)+'»</div><div class="rk-s">'+(x.official?"официальная":"ожидает утверждения")+'</div></div></div>'+relBar(v)+em+'</div>';
+}
+function renderPeople(){
+  var el=$("ppl");if(!el||!prof.factionId)return;var ks=Object.keys(fpeople);
+  if(!ks.length){el.className="dim";el.textContent="Пока никого. Нажмите на человека на карте или в чатах и задайте отношение группировки.";return}
+  el.className="";
+  el.innerHTML=ks.map(function(k){var p=fpeople[k];return '<div class="card"><div class="relrow"><span>'+esc(p.name||"?")+'<br><small class="dim">'+esc(p.byName||"")+'</small></span><b class="rlab" id="pl_'+k+'"></b></div>'+rsHTML("ps_"+k,p.v)+'<div class="rsl"><span>враг</span><span>друг</span></div><button class="btn" data-pd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button></div>'}).join("");
+  ks.forEach(function(k){var lab=function(v){$("pl_"+k).textContent=(v>0?"+":"")+v+" · "+lvLabel(v)};lab(fpeople[k].v);rsBind("ps_"+k,function(v){setFacPerson(k,fpeople[k].name,v)},lab)});
+  Array.prototype.forEach.call(el.querySelectorAll("[data-pd]"),function(b){b.onclick=function(){var k=b.getAttribute("data-pd");delete fpeople[k];renderOthers();renderNearby();renderPeople();db.collection("factions").doc(prof.factionId).collection("people").doc(k).delete().catch(function(){})}});
+}
 /* группировки */
 var facPhoto="";
 function facCard(f,id){
@@ -549,35 +674,43 @@ function drawFaction(id,f){
   var p=$("i-fac"),own=f.ownerUid===user.uid;
   var rel=f.relations||{},rk=Object.keys(rel);
   p.innerHTML=facCard(f,id)+
-   '<div class="sec">Отношения</div><div id="rels">'+(rk.length?rk.map(function(k){return '<div class="card"><div class="relrow"><span>'+esc(rel[k].n)+'<br><b>'+esc(rel[k].t)+'</b></span>'+relBar(rel[k].t)+'</div>'+(own?'<button class="btn" data-rd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button>':'')+'</div>'}).join(""):'<div class="dim">Не указаны</div>')+'</div>'+
+   '<div class="sec">Отношения</div><div id="rels">'+(rk.length?rk.map(function(k){return '<div class="card"><div class="relrow"><span>'+esc(rel[k].n)+'</span><b class="rlab" id="rl_'+k+'"></b></div>'+(own?rsHTML("rs_"+k,relV(rel[k]))+'<div class="rsl"><span>враг</span><span>друг</span></div><button class="btn" data-rd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button>':relBar(relV(rel[k])))+'</div>'}).join(""):'<div class="dim">Не указаны</div>')+'</div>'+
    (own?'<div class="card"><h3>Настройки (глава)</h3><label>Описание<textarea id="fd" maxlength="300">'+esc(f.desc)+'</textarea></label><div class="gap"><button class="btn" id="fph" type="button">Сменить фото</button><button class="btn" id="fh" type="button">'+(f.hidden?'Сделать открытой':'Скрыть группировку')+'</button><button class="btn pri" id="fs" type="button">Сохранить описание</button></div>'+
-     '<label>Отношение к другой группировке<select id="rf"><option value="">Выберите группировку…</option></select></label><div class="gap"><select id="rt" style="width:auto"><option>союз</option><option>нейтралитет</option><option>война</option></select><button class="btn" id="ra" type="button">Добавить</button></div></div>':'')+
-   '<div class="sec">Участники</div><div id="mem" class="dim">Загрузка…</div>'+
+     '<label>Отношение к другой группировке<select id="rf"><option value="">Выберите группировку…</option></select></label>'+rsHTML("rsNew",0)+'<div class="rsl"><span>враг</span><b id="rnl"></b><span>друг</span></div><div class="gap"><button class="btn" id="ra" type="button">Добавить</button></div></div>':'')+
+   '<div class="sec">Рейтинг группировок</div><div id="rank" class="dim">Загрузка…</div><div class="sec">Отношение к людям</div><div id="ppl" class="dim"></div><div class="sec">Участники</div><div id="mem" class="dim">Загрузка…</div>'+
    (f.hidden?'<div class="dim" style="font-size:12px">Код приглашения: <span class="mono">'+id+'</span></div>':'')+
    (own?'':'<div class="gap"><button class="btn dng" id="lv" type="button">Покинуть группировку</button></div>')+'<div id="adm"></div>';
   var fref=db.collection("factions").doc(id);
   if(isAdmin)adminPanel();
+  db.collection("factions").where("hidden","==",false).limit(50).get().then(function(s){
+    var a=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return (y.official?1:0)-(x.official?1:0)||(x.name>y.name?1:-1)});
+    $("rank").className="";$("rank").innerHTML=a.map(function(x,i){return rankRow(i+1,x,x.id===id?10:relV(rel[x.id]||{}))}).join("")||"—";
+  }).catch(function(){$("rank").textContent="Недоступно"});
+  renderPeople();
   fref.collection("members").get().then(function(s){$("mem").className="";$("mem").innerHTML=s.docs.map(function(d){var m=d.data();return '<div class="card" style="padding:8px">'+esc(m.name)+(d.id===f.ownerUid?' <span class="tag ok">глава</span>':'')+'</div>'}).join("")||"—"}).catch(function(){$("mem").textContent="Недоступно"});
   Array.prototype.forEach.call(p.querySelectorAll("[data-rd]"),function(b){b.onclick=function(){var u={};u["relations."+b.getAttribute("data-rd")]=FV.delete();fref.update(u).then(renderFaction)}});
   if(own){
+    var newV=0,labv=function(id){return function(v){$(id).textContent=(v>0?"+":"")+v+" · "+lvLabel(v)}};
+    labv("rnl")(0);rsBind("rsNew",function(v){newV=v},function(v){newV=v;labv("rnl")(v)});
+    rk.forEach(function(k){labv("rl_"+k)(relV(rel[k]));rsBind("rs_"+k,function(v){var u={};u["relations."+k]={n:rel[k].n,v:v,t:lvLabel(v)};fref.update(u)},labv("rl_"+k))});
     $("fs").onclick=function(){fref.update({desc:$("fd").value.trim()}).then(function(){toast("Сохранено")})};
     $("fh").onclick=function(){fref.update({hidden:!f.hidden}).then(renderFaction)};
     $("fph").onclick=function(){pickImage(function(fl){shrink(fl,300,.8).then(function(d){fref.update({photo:d}).then(renderFaction)})})};
     db.collection("factions").where("hidden","==",false).limit(50).get().then(function(s){s.forEach(function(d){if(d.id!==id)$("rf").insertAdjacentHTML("beforeend",'<option value="'+d.id+'" data-n="'+esc(d.data().name)+'">'+esc(d.data().name)+'</option>')})});
-    $("ra").onclick=function(){var o=$("rf").options[$("rf").selectedIndex];if(!o.value)return;var u={};u["relations."+o.value]={n:o.getAttribute("data-n"),t:$("rt").value};fref.update(u).then(renderFaction)};
+    $("ra").onclick=function(){var o=$("rf").options[$("rf").selectedIndex];if(!o.value)return;var u={};u["relations."+o.value]={n:o.getAttribute("data-n"),v:newV,t:lvLabel(newV)};fref.update(u).then(renderFaction)};
   }else $("lv").onclick=function(){leaveFaction(id)};
 }
 function leaveFaction(id){
   var b=db.batch();b.delete(db.collection("factions").doc(id).collection("members").doc(user.uid));
   b.set(db.collection("profiles").doc(user.uid),{factionId:null,factionName:null},{merge:true});
-  b.commit().then(function(){prof.factionId=null;prof.factionName=null;renderFaction()}).catch(function(){toast("Не удалось выйти (нужна связь).")});
+  b.commit().then(function(){prof.factionId=null;prof.factionName=null;watchFaction();renderFaction()}).catch(function(){toast("Не удалось выйти (нужна связь).")});
 }
 function joinFaction(id,name){
   var b=db.batch();b.set(db.collection("factions").doc(id).collection("members").doc(user.uid),{name:prof.callsign,ts:Date.now()});
   b.commit().then(function(){return db.collection("factions").doc(id).get()}).then(function(s){
     prof.factionId=id;prof.factionName=s.data().name;
     return db.collection("profiles").doc(user.uid).set({factionId:id,factionName:prof.factionName},{merge:true})
-  }).then(function(){renderFaction();toast("Вы вступили в группировку")}).catch(function(){toast("Не удалось вступить: проверьте код и связь.")});
+  }).then(function(){renderFaction();watchFaction();toast("Вы вступили в группировку")}).catch(function(){toast("Не удалось вступить: проверьте код и связь.")});
 }
 function drawNoFaction(){
   facPhoto="";
@@ -605,7 +738,7 @@ function createFaction(){
     var f={name:n,nameLc:lc,desc:$("fd").value.trim(),photo:facPhoto,hidden:hid,official:false,ownerUid:user.uid,ownerName:prof.callsign,createdAt:Date.now(),mark:"© "+prof.callsign+", "+y+" · оригинал",relations:{}};
     var b=db.batch();b.set(ref,f);b.set(ref.collection("members").doc(user.uid),{name:prof.callsign,ts:Date.now()});
     b.set(db.collection("profiles").doc(user.uid),{factionId:ref.id,factionName:n},{merge:true});
-    return b.commit().then(function(){prof.factionId=ref.id;prof.factionName=n;renderFaction();toast("Отправлено на утверждение")});
+    return b.commit().then(function(){prof.factionId=ref.id;prof.factionName=n;renderFaction();watchFaction();toast("Отправлено на утверждение")});
   }).catch(function(){e.textContent="Не удалось создать (нужна связь)."});
 }
 function adminPanel(){
@@ -645,8 +778,8 @@ function noteToChat(id){
 /* ---------- чаты ---------- */
 var ROOMS=[["world","Общий канал"],["route","Маршруты"],["group","Группа"],["help","Поддержка"]],dms=[],ctx=null,msgs=[],chatUnsub=null,att={img:"",audio:""};
 function renderRooms(){
-  $("rlist").innerHTML=ROOMS.map(function(r){return '<button type="button" class="row" data-k="'+r[0]+'"><span><strong>'+r[1]+'</strong><small>Общий чат</small></span></button>'}).join("");
-  Array.prototype.forEach.call($("rlist").querySelectorAll(".row"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");openChat({kind:"room",id:k,title:ROOMS.filter(function(r){return r[0]===k})[0][1]})}});
+  $("rlist").innerHTML=ROOMS.map(function(r){return contactRow('data-k="'+r[0]+'"',r[1],COL.green,[["тип","общий канал"]])}).join("");
+  Array.prototype.forEach.call($("rlist").querySelectorAll(".ct"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");openChat({kind:"room",id:k,title:ROOMS.filter(function(r){return r[0]===k})[0][1]})}});
 }
 function other(d){return d.members.filter(function(m){return m!==user.uid})[0]}
 function renderDialogs(){
@@ -654,8 +787,8 @@ function renderDialogs(){
   var a=dms.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0)});
   if(!a.length){el.className="dim";el.textContent="Пока нет";return}
   el.className="";
-  el.innerHTML=a.map(function(d){var o=other(d);return '<button type="button" class="row" data-o="'+o+'" data-n="'+esc(d.names[o]||"")+'"><span><strong>'+esc(d.names[o]||"Пользователь")+'</strong><small>'+esc(d.last||"")+'</small></span></button>'}).join("");
-  Array.prototype.forEach.call(el.querySelectorAll(".row"),function(b){b.onclick=function(){openDM(b.getAttribute("data-o"),b.getAttribute("data-n"))}});
+  el.innerHTML=a.map(function(d){var o=other(d);return contactRow('data-o="'+o+'" data-n="'+esc(d.names[o]||"")+'"',d.names[o]||"Пользователь",COL.green,[["сообщение",d.last||"—"],["время",d.ts?hhmm(new Date(d.ts)):"—"]])}).join("");
+  Array.prototype.forEach.call(el.querySelectorAll(".ct"),function(b){b.onclick=function(){openDM(b.getAttribute("data-o"),b.getAttribute("data-n"))}});
 }
 function pairId(a,b){return a<b?a+"_"+b:b+"_"+a}
 function openDM(o,name){openChat({kind:"dm",id:pairId(user.uid,o),title:name,other:o})}
@@ -680,7 +813,7 @@ $("cau").onclick=function(){recToggle($("cau"),function(d){att.audio=d;showAtt()
 function sendMsg(c,text,img,audio){
   var d={uid:user.uid,name:prof.callsign,text:text||"",ts:FV.serverTimestamp()};if(img)d.img=img;if(audio)d.audio=audio;
   if(c.kind==="dm"){var nm={};nm[user.uid]=prof.callsign;nm[c.other]=c.title;
-    db.collection("dms").doc(c.id).set({members:[user.uid,c.other],names:nm,last:text||(img?"[фото]":"[голос]"),ts:Date.now()},{merge:true}).catch(function(){})}
+    db.collection("dms").doc(c.id).set({members:[user.uid,c.other],names:nm,last:text||(img?"[фото]":"[голос]"),ts:Date.now(),lastFrom:user.uid},{merge:true}).catch(function(){})}
   msgCol(c).add(d).catch(function(){toast("Не удалось отправить")});
 }
 $("form").onsubmit=function(e){
@@ -691,10 +824,109 @@ $("findb").onclick=function(){
   var v=$("find").value.trim();if(!v)return;
   db.collection("profiles").where("callsign","==",v).limit(5).get().then(function(s){
     var a=s.docs.filter(function(d){return d.id!==user.uid});
-    $("findr").innerHTML=a.length?a.map(function(d){return '<button type="button" class="row" data-u="'+d.id+'" data-n="'+esc(d.data().callsign)+'"><span><strong>'+esc(d.data().callsign)+'</strong><small>Написать</small></span></button>'}).join(""):'<div class="dim">Не найдено</div>';
-    Array.prototype.forEach.call($("findr").querySelectorAll(".row"),function(b){b.onclick=function(){openDM(b.getAttribute("data-u"),b.getAttribute("data-n"))}});
+    $("findr").innerHTML=a.length?a.map(function(d){return contactRow('data-u="'+d.id+'" data-n="'+esc(d.data().callsign)+'"',d.data().callsign,COL.yellow,[["действие","написать"]],d.data().photo)}).join(""):'<div class="dim">Не найдено</div>';
+    Array.prototype.forEach.call($("findr").querySelectorAll(".ct"),function(b){b.onclick=function(){openDM(b.getAttribute("data-u"),b.getAttribute("data-n"))}});
   }).catch(function(){$("findr").innerHTML='<div class="dim">Нужна связь с сервером</div>'});
 };
+
+
+/* ---------- уведомления ---------- */
+var NS_DEF={sys:false,dm:true,rooms:false,near:true,fac:true,vib:true};
+var ns=Object.assign({},NS_DEF,ls("zt_ns")||{}),feed=[],feedUn=0,seenNear={},nearSeeded=false,facUnsub=null,admUnsub=null,roomUnsubs=[],peopleUnsub=null,fpeople={};
+function nsSave(){ls("zt_ns",ns)}
+function feedLoad(){feed=ls("zt_feed_"+user.uid)||[];feedUn=feed.filter(function(f){return !f.r}).length;bellUpd()}
+function feedSave(){ls("zt_feed_"+user.uid,feed.slice(0,50))}
+function bellUpd(){var b=$("bbadge");b.hidden=!feedUn;b.textContent=feedUn}
+function notify(kind,title,body,target,tag){
+  if(!user)return;
+  feed.unshift({k:kind,t:title,b:body||"",ts:Date.now(),g:target||null,r:0});feed=feed.slice(0,50);feedUn++;feedSave();bellUpd();
+  toast(title+(body?": "+body:""));
+  if(ns.vib&&navigator.vibrate){try{navigator.vibrate([120,60,120])}catch(e){}}
+  if(ns.sys&&("Notification" in window)&&Notification.permission==="granted"&&document.hidden){
+    var o={body:body||"",tag:tag||kind,icon:"icon-192.png",badge:"icon-192.png",renotify:true,data:{g:target||null}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,o)}).catch(function(){try{new Notification(title,o)}catch(e){}});
+    else{try{new Notification(title,o)}catch(e){}}
+  }
+}
+function go(g){
+  if(!g)return;closeSheet();
+  if(g.t==="dm"){tab("s-chats");openChat({kind:"dm",id:g.id,title:g.n,other:g.o})}
+  else if(g.t==="room"){tab("s-chats");openChat({kind:"room",id:g.id,title:g.n})}
+  else if(g.t==="fac"){tab("s-info");var b=document.querySelector('.sub button[data-p="fac"]');if(b)b.click()}
+  else if(g.t==="near")tab("s-chats");
+}
+$("bell").onclick=function(){
+  feed.forEach(function(f){f.r=1});feedUn=0;feedSave();bellUpd();
+  sheet('<h2>Уведомления</h2>'+(feed.length?feed.map(function(f,i){return '<button type="button" class="row" data-i="'+i+'"><span><strong>'+esc(f.t)+'</strong><small>'+esc(f.b)+' · '+hhmm(new Date(f.ts))+'</small></span></button>'}).join(""):'<div class="dim">Пока ничего нет</div>')+'<div class="gap"><button class="btn" id="fclr" type="button">Очистить</button></div>',function(el){
+    Array.prototype.forEach.call(el.querySelectorAll(".row"),function(b){b.onclick=function(){go(feed[+b.getAttribute("data-i")].g)}});
+    $("fclr").onclick=function(){feed=[];feedSave();closeSheet()};
+  });
+};
+function dmChange(ch){
+  if(ch.type==="removed"||ch.doc.metadata.hasPendingWrites)return;
+  var d=ch.doc.data();if(!ns.dm||!d.lastFrom||d.lastFrom===user.uid)return;
+  if(ctx&&ctx.id===ch.doc.id&&!document.hidden)return;
+  var key=ch.doc.id+":"+d.ts;if(notified[key])return;notified[key]=1;
+  var o=(d.members||[]).filter(function(m){return m!==user.uid})[0],n=(d.names&&d.names[o])||"Сообщение";
+  notify("dm",n,d.last||"",{t:"dm",id:ch.doc.id,o:o,n:n},"dm-"+ch.doc.id);
+}
+function roomWatch(){
+  roomUnsubs.forEach(function(f){f()});roomUnsubs=[];
+  if(!ns.rooms||!user)return;
+  ROOMS.forEach(function(r){var first=true;
+    roomUnsubs.push(db.collection("chats").doc(r[0]).collection("messages").orderBy("ts","desc").limit(1).onSnapshot(function(s){
+      if(first){first=false;return}
+      s.docChanges().forEach(function(ch){
+        if(ch.type!=="added"||ch.doc.metadata.hasPendingWrites)return;
+        var m=ch.doc.data({serverTimestamps:"estimate"});if(m.uid===user.uid)return;
+        if(ctx&&ctx.id===r[0]&&!document.hidden)return;
+        notify("room",r[1],(m.name||"?")+": "+(m.text||(m.img?"[фото]":"[голос]")),{t:"room",id:r[0],n:r[1]},"room-"+r[0]);
+      });
+    },function(){}));
+  });
+}
+function nearCheck(l){
+  if(!pos)return;var cur={};
+  l.forEach(function(o){cur[o.id]=1;if(nearSeeded&&!seenNear[o.id]&&ns.near)notify("near","Рядом: "+o.name,"≈ "+Math.round(o.d)+" м",{t:"near"},"near-"+o.id);seenNear[o.id]=1});
+  Object.keys(seenNear).forEach(function(k){if(!cur[k])delete seenNear[k]});nearSeeded=true;
+}
+function watchFaction(){
+  if(facUnsub){facUnsub();facUnsub=null}
+  saveProf();if(peopleUnsub){peopleUnsub();peopleUnsub=null}fpeople={};if(map){renderOthers();renderNearby()}
+  if(!user||!prof.factionId)return;
+  peopleUnsub=db.collection("factions").doc(prof.factionId).collection("people").onSnapshot(function(sn){fpeople={};sn.forEach(function(d){fpeople[d.id]=d.data()});renderOthers();renderNearby();renderPeople()},function(){});
+  var first=true,was=null;
+  facUnsub=db.collection("factions").doc(prof.factionId).onSnapshot(function(s){
+    if(!s.exists)return;var f=s.data();
+    if(!first&&ns.fac&&was===false&&f.official===true)notify("fac","Группировка утверждена",f.name,{t:"fac"},"fac-ok");
+    first=false;was=!!f.official;
+  },function(){});
+}
+function adminWatch(){
+  if(admUnsub){admUnsub();admUnsub=null}
+  if(!user||!isAdmin)return;var first=true;
+  admUnsub=db.collection("factions").where("official","==",false).onSnapshot(function(s){
+    if(first){first=false;return}
+    s.docChanges().forEach(function(ch){if(ch.type!=="added"||ch.doc.metadata.hasPendingWrites)return;var f=ch.doc.data();if(f.ownerUid!==user.uid&&ns.fac)notify("fac","Заявка на утверждение",f.name,{t:"fac"},"fac-req")});
+  },function(){});
+}
+function nsHTML(){
+  var perm=("Notification" in window)?Notification.permission:"unsupported",on=ns.sys&&perm==="granted";
+  function cb(k,t){return '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" data-ns="'+k+'" style="width:auto"'+(ns[k]?' checked':'')+'> '+t+'</label>'}
+  return '<div class="sec">Уведомления</div><div class="card"><div class="gap"><button class="btn'+(on?'':' pri')+'" id="nsys" type="button">'+(on?'Системные уведомления: включены':'Включить системные уведомления')+'</button></div>'+
+   (perm==="denied"?'<div class="err">Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.</div>':'')+
+   cb("dm","Личные сообщения")+cb("rooms","Общие каналы")+cb("near","Кто-то рядом (до 100 м)")+cb("fac","Группировки")+cb("vib","Вибрация")+
+   '<div class="dim" style="font-size:12px;margin-top:6px">Уведомления приходят, пока приложение запущено, в том числе в фоне. Колокольчик вверху хранит последние 50 событий.</div></div>';
+}
+function bindNS(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ns]"),function(c){c.onchange=function(){var k=c.getAttribute("data-ns");ns[k]=c.checked;nsSave();if(k==="rooms")roomWatch()}});
+  $("nsys").onclick=function(){
+    if(!("Notification" in window)){toast("Браузер не поддерживает уведомления");return}
+    if(ns.sys&&Notification.permission==="granted"){ns.sys=false;nsSave();renderProfile();return}
+    Notification.requestPermission().then(function(p){ns.sys=p==="granted";nsSave();renderProfile();if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
+  };
+}
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.open&&user)go(e.data.open.g)})}
 
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}
 

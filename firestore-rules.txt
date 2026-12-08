@@ -65,6 +65,16 @@ service cloud.firestore {
         allow delete: if authed() && (request.auth.uid == uid
           || get(/databases/$(database)/documents/factions/$(fid)).data.ownerUid == request.auth.uid);
       }
+      // Отношение группировки к отдельным людям: читать и менять могут только её участники
+      match /people/{target} {
+        allow read, delete: if authed()
+          && exists(/databases/$(database)/documents/factions/$(fid)/members/$(request.auth.uid));
+        allow create, update: if authed()
+          && exists(/databases/$(database)/documents/factions/$(fid)/members/$(request.auth.uid))
+          && request.resource.data.v is int
+          && request.resource.data.v >= -10
+          && request.resource.data.v <= 10;
+      }
     }
   }
 }
