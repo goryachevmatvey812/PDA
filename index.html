@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Терминал</title>
+<title>PDA-Contact</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#262b3f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Терминал">
+<meta name="apple-mobile-web-app-title" content="PDA-Contact">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
@@ -228,9 +228,9 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
 <body>
 <div id="root">
 <div class="bz-top"><i class="led r" id="led-r"></i><i class="led g on" id="led-g"></i></div>
-<div id="splash">Терминал · загрузка…</div>
+<div id="splash">PDA-Contact · загрузка…</div>
 <section id="auth" hidden>
-  <div><h1>Терминал</h1><div class="dim">Карта, группировки и чаты</div></div>
+  <div><h1>PDA-Contact</h1><div class="dim">Карта, группировки и чаты</div></div>
   <div class="setup" id="setup" hidden></div>
   <form id="af" novalidate>
     <div class="tabs"><button type="button" id="t-in" class="on">Вход</button><button type="button" id="t-reg">Регистрация</button></div>
@@ -296,6 +296,9 @@ nav .hot .sq,nav button.hot .sq{background:#3fae5a;box-shadow:0 0 4px #3fae5a}
 <input type="file" id="pick" accept="image/*" hidden>
 <script>
 var $=function(i){return document.getElementById(i)};
+var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+var LN=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.LocalNotifications:null;
+var APK_URL="https://github.com/goryachevmatvey812/PDA/releases/latest/download/PDA-Contact.apk";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
@@ -600,9 +603,7 @@ function userSheet(uid){
 function avatar(photo,name){return photo?'<img class="av" src="'+photo+'" alt="">':'<div class="av">'+esc((name||"?").charAt(0).toUpperCase())+'</div>'}
 var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
 $("bApp").onclick=function(){
-  sheet('<h2>Скачать приложение</h2><p class="dim" style="font-size:13px">Android: скачайте файл и откройте его. Если телефон спросит, разрешите установку из этого источника.</p><div class="gap"><button class="btn pri" id="apk" type="button">Скачать для Android (APK)</button><button class="btn" id="pwa" type="button">Установить с сайта</button></div><div id="apkm" class="dim" style="font-size:13px"></div>',function(){
-    fetch("terminal.apk",{method:"HEAD"}).then(function(r){if(r.ok){var n=+r.headers.get("content-length");$("apkm").textContent="Файл готов"+(n?" · "+(n/1048576).toFixed(1)+" МБ":"")}else $("apkm").textContent="Файл terminal.apk ещё не загружен на сайт."}).catch(function(){});
-    $("apk").onclick=function(){fetch("terminal.apk",{method:"HEAD"}).then(function(r){if(r.ok){var a=document.createElement("a");a.href="terminal.apk";a.download="terminal.apk";document.body.appendChild(a);a.click();a.remove()}else $("apkm").textContent="Файл terminal.apk ещё не загружен на сайт."}).catch(function(){$("apkm").textContent="Файл terminal.apk недоступен."})};
+  sheet('<h2>Скачать приложение</h2><p class="dim" style="font-size:13px">Приложение для Android ставится отдельным файлом и работает без браузера. Аккаунт и данные общие с сайтом.</p><div class="gap"><a class="btn pri" id="apk" href="'+APK_URL+'" style="text-decoration:none;display:inline-block">Скачать для Android (APK)</a><button class="btn" id="pwa" type="button">Установить как сайт</button></div><div id="apkm" class="dim" style="font-size:13px">После скачивания откройте файл и разрешите установку из этого источника.</div>',function(){
     $("pwa").onclick=function(){if(dp){dp.prompt();dp=null}else $("apkm").textContent="Откройте меню браузера и выберите «Установить приложение» или «На экран Домой»."};
   });
 };
@@ -842,6 +843,7 @@ function notify(kind,title,body,target,tag){
   feed.unshift({k:kind,t:title,b:body||"",ts:Date.now(),g:target||null,r:0});feed=feed.slice(0,50);feedUn++;feedSave();bellUpd();
   toast(title+(body?": "+body:""));
   if(ns.vib&&navigator.vibrate){try{navigator.vibrate([120,60,120])}catch(e){}}
+  if(NATIVE&&LN&&ns.sys&&document.hidden){try{LN.schedule({notifications:[{id:Math.floor(Date.now()%2147483647),title:title,body:body||"",extra:{g:target||null}}]})}catch(e){}return}
   if(ns.sys&&("Notification" in window)&&Notification.permission==="granted"&&document.hidden){
     var o={body:body||"",tag:tag||kind,icon:"icon-192.png",badge:"icon-192.png",renotify:true,data:{g:target||null}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,o)}).catch(function(){try{new Notification(title,o)}catch(e){}});
@@ -911,7 +913,7 @@ function adminWatch(){
   },function(){});
 }
 function nsHTML(){
-  var perm=("Notification" in window)?Notification.permission:"unsupported",on=ns.sys&&perm==="granted";
+  var perm=NATIVE?(ns.sys?"granted":"default"):(("Notification" in window)?Notification.permission:"unsupported"),on=ns.sys&&perm==="granted";
   function cb(k,t){return '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" data-ns="'+k+'" style="width:auto"'+(ns[k]?' checked':'')+'> '+t+'</label>'}
   return '<div class="sec">Уведомления</div><div class="card"><div class="gap"><button class="btn'+(on?'':' pri')+'" id="nsys" type="button">'+(on?'Системные уведомления: включены':'Включить системные уведомления')+'</button></div>'+
    (perm==="denied"?'<div class="err">Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.</div>':'')+
@@ -921,14 +923,21 @@ function nsHTML(){
 function bindNS(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-ns]"),function(c){c.onchange=function(){var k=c.getAttribute("data-ns");ns[k]=c.checked;nsSave();if(k==="rooms")roomWatch()}});
   $("nsys").onclick=function(){
+    if(NATIVE&&LN){
+      if(ns.sys){ns.sys=false;nsSave();renderProfile();return}
+      LN.requestPermissions().then(function(r){ns.sys=r.display==="granted";nsSave();renderProfile();if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
+      return;
+    }
     if(!("Notification" in window)){toast("Браузер не поддерживает уведомления");return}
     if(ns.sys&&Notification.permission==="granted"){ns.sys=false;nsSave();renderProfile();return}
     Notification.requestPermission().then(function(p){ns.sys=p==="granted";nsSave();renderProfile();if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
   };
 }
+if(NATIVE&&LN&&LN.addListener){LN.addListener("localNotificationActionPerformed",function(e){var g=e.notification&&e.notification.extra&&e.notification.extra.g;if(g&&user)go(g)})}
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.open&&user)go(e.data.open.g)})}
 
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}
+if(NATIVE){$("goog").hidden=true;$("bApp").hidden=true}
+if(!NATIVE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}
 
 </script>
 </body>

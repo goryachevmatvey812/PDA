@@ -1,0 +1,6 @@
+{
+  "appId": "com.pda.contact",
+  "appName": "PDA-Contact",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

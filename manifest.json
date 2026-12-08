@@ -1,6 +1,6 @@
 {
-  "name": "Терминал — карта мира",
-  "short_name": "Терминал",
+  "name": "PDA-Contact",
+  "short_name": "PDA-Contact",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",

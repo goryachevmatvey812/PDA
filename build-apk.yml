@@ -1,0 +1,39 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install
+      - run: node prepare-app.js web
+      - run: npx cap add android
+      - run: node prepare-app.js android
+      - run: npx cap sync android
+      - name: Постоянная подпись, чтобы приложение обновлялось поверх старого
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk PDA-Contact.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDA-Contact-apk
+          path: PDA-Contact.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: PDA-Contact (последняя сборка)
+          files: PDA-Contact.apk
