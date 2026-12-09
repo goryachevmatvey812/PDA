@@ -5,6 +5,53 @@ service cloud.firestore {
     function isAdmin() { return authed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function inPair(id) { return authed() && request.auth.uid in id.split('_'); }
 
+    // ---- деньги S.T.A.L.K.o.i.n ----
+    function txAfter(id) { return getAfter(/databases/$(database)/documents/transfers/$(id)).data; }
+    function walletKeysOk() { return request.resource.data.keys().hasOnly(['balance', 'earned', 'spent', 'lastTx']); }
+    function senderPaid(t) {
+      return get(/databases/$(database)/documents/wallets/$(t.from)).data.balance - t.amount
+        == getAfter(/databases/$(database)/documents/wallets/$(t.from)).data.balance;
+    }
+    function walletOut(uid) {
+      let t = txAfter(request.resource.data.lastTx);
+      return t.type == 'send' && t.from == uid
+        && request.resource.data.balance == resource.data.balance - t.amount
+        && request.resource.data.balance >= 0;
+    }
+    function walletIn(uid, before) {
+      let t = txAfter(request.resource.data.lastTx);
+      return t.to == uid && request.auth.uid == t.from
+        && request.resource.data.balance == before + t.amount
+        && ((t.type == 'mint' && isAdmin()) || (t.type == 'send' && senderPaid(t)));
+    }
+
+    match /wallets/{uid} {
+      allow read: if authed() && (request.auth.uid == uid || isAdmin());
+      allow create: if authed() && walletKeysOk() && (
+        (request.auth.uid == uid && request.resource.data.balance == 0)
+        || (request.resource.data.lastTx is string && walletIn(uid, 0)));
+      allow update: if authed() && walletKeysOk() && request.resource.data.lastTx is string && (
+        (request.auth.uid == uid && walletOut(uid))
+        || walletIn(uid, resource.data.balance));
+    }
+    match /transfers/{tid} {
+      allow read: if authed() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to || isAdmin());
+      allow create: if authed()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.amount <= 1000000000
+        && request.resource.data.to is string
+        && ((request.resource.data.type == 'send' && request.resource.data.to != request.auth.uid)
+            || (request.resource.data.type == 'mint' && isAdmin()));
+    }
+
+    // ---- общие метки и зоны: видят все, создаёт и меняет только администратор ----
+    match /publicPins/{id} {
+      allow read: if authed();
+      allow write: if isAdmin();
+    }
+
     match /admins/{uid} {
       allow read: if authed() && request.auth.uid == uid;
     }
@@ -65,7 +112,6 @@ service cloud.firestore {
         allow delete: if authed() && (request.auth.uid == uid
           || get(/databases/$(database)/documents/factions/$(fid)).data.ownerUid == request.auth.uid);
       }
-      // Отношение группировки к отдельным людям: читать и менять могут только её участники
       match /people/{target} {
         allow read, delete: if authed()
           && exists(/databases/$(database)/documents/factions/$(fid)/members/$(request.auth.uid));
