@@ -440,6 +440,10 @@ var $=function(i){return document.getElementById(i)};
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 var LN=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.LocalNotifications:null;
 if(NATIVE&&LN&&LN.createChannel){try{LN.createChannel({id:"pda",name:"PDA-Contact",description:"Сообщения и события",importance:4,visibility:1,vibration:true})}catch(e){}}
+var BG=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.BackgroundGeolocation:null;
+var APP=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.App:null;
+var appActive=true,bgId=null,bgOn=false,bgTok={id:"",exp:0,rt:""};
+if(APP&&APP.addListener){APP.addListener("appStateChange",function(st){appActive=!!st.isActive;if(!appActive&&sharing)refreshTok()})}
 var APK_URL="https://github.com/goryachevmatvey812/PDA/releases/latest/download/PDA-Contact.apk";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
@@ -546,6 +550,7 @@ function teardown(){
   subs.forEach(function(f){try{f()}catch(e){}});subs=[];
   if(othersUnsub){othersUnsub();othersUnsub=null}
   if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(NATIVE&&BG&&bgId!=null){try{BG.removeWatcher({id:bgId})}catch(e){}bgId=null}
   sharing=false;others={};
   if(map){Object.keys(pinObjs).forEach(function(k){map.removeLayer(pinObjs[k])});Object.keys(oMarkers).forEach(function(k){map.removeLayer(oMarkers[k])});if(meMarker){map.removeLayer(meMarker);meMarker=null}}
   Object.keys(pubObjs).forEach(function(k){try{map.removeLayer(pubObjs[k])}catch(e){}});pubObjs={};pubData={};
@@ -719,27 +724,66 @@ function onPos(p){
   if(sharing){var mvd=lastPushPos?dist(lastPushPos,pos):1e9,el=Date.now()-lastPush;if(el>30000||(mvd>20&&el>6000))pushLoc()}
   renderNearby();
 }
+function nativeWatch(bgMode){
+  if(bgId!=null&&bgOn===bgMode)return;
+  var old=bgId;bgId=null;
+  if(old!=null){try{BG.removeWatcher({id:old})}catch(e){}}
+  bgOn=bgMode;
+  var o={requestPermissions:true,stale:false,distanceFilter:10};
+  if(bgMode){o.backgroundTitle="PDA-Contact";o.backgroundMessage="Вы видны другим сталкерам. Выключить: Карта, Видимость."}
+  BG.addWatcher(o,function(loc,err){
+    if(err){if(err.code==="NOT_AUTHORIZED"){toast("Нет доступа к геолокации. Разрешите её в настройках телефона.");try{BG.openSettings()}catch(e){}}return}
+    if(loc)onPos({coords:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy}});
+  }).then(function(id){bgId=id}).catch(function(){toast("Не удалось запустить определение места")});
+}
+function refreshTok(){
+  if(!user)return Promise.resolve();
+  return user.getIdToken().then(function(t){bgTok.id=t;bgTok.exp=Date.now()+3300000;bgTok.rt=user.refreshToken}).catch(function(){});
+}
+function httpReq(o){
+  var H=window.Capacitor&&window.Capacitor.Plugins?window.Capacitor.Plugins.CapacitorHttp:null;
+  return H?H.request(o):fetch(o.url,{method:o.method,headers:o.headers,body:typeof o.data==="string"?o.data:JSON.stringify(o.data)});
+}
+function bgToken(){
+  if(bgTok.id&&Date.now()<bgTok.exp-120000)return Promise.resolve(bgTok.id);
+  if(!bgTok.rt)return Promise.reject();
+  return httpReq({url:"https://securetoken.googleapis.com/v1/token?key="+cfg.apiKey,method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},data:{grant_type:"refresh_token",refresh_token:bgTok.rt}}).then(function(r){
+    var d=r.data;if(typeof d==="string")d=JSON.parse(d);if(!d||!d.id_token)throw 0;
+    bgTok.id=d.id_token;bgTok.rt=d.refresh_token||bgTok.rt;bgTok.exp=Date.now()+(+d.expires_in||3600)*1000-60000;return bgTok.id;
+  });
+}
+function pushBg(){
+  if(!sharing||!pos||!user)return;
+  lastPush=Date.now();lastPushPos={lat:pos.lat,lon:pos.lon};
+  bgToken().then(function(tok){
+    var f={lat:{doubleValue:pos.lat},lon:{doubleValue:pos.lon},acc:{doubleValue:pos.acc||0},t:{integerValue:String(Date.now())},name:{stringValue:prof.callsign||""},fid:prof.factionName?{stringValue:prof.factionName}:{nullValue:null}};
+    return httpReq({url:"https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/locations/"+user.uid,method:"PATCH",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},data:{fields:f}});
+  }).catch(function(){});
+}
+setInterval(function(){if(NATIVE&&sharing&&appActive)refreshTok()},1500000);
 function startWatch(){
+  if(NATIVE&&BG){nativeWatch(sharing);return}
   if(!navigator.geolocation){toast("Браузер не поддерживает геолокацию.");return}
   if(watchId!=null)return;
   watchId=navigator.geolocation.watchPosition(onPos,function(e){watchId=null;toast({1:"Доступ к геолокации запрещён.",2:"Положение недоступно.",3:"Время ожидания истекло."}[e.code]||"Ошибка геолокации.")},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
-$("bLoc").onclick=function(){if(watchId==null)startWatch();else if(pos)map.setView([pos.lat,pos.lon],Math.max(map.getZoom(),15))};
+$("bLoc").onclick=function(){if(watchId==null&&bgId==null)startWatch();else if(pos)map.setView([pos.lat,pos.lon],Math.max(map.getZoom(),15))};
 function pushLoc(){
-  if(!sharing||!pos)return;lastPush=Date.now();lastPushPos={lat:pos.lat,lon:pos.lon};
+  if(!sharing||!pos)return;if(NATIVE&&!appActive){pushBg();return}lastPush=Date.now();lastPushPos={lat:pos.lat,lon:pos.lon};
   db.collection("locations").doc(user.uid).set({lat:pos.lat,lon:pos.lon,acc:pos.acc,t:Date.now(),name:prof.callsign,fid:prof.factionName||null}).catch(function(){});
 }
 function startShare(){
   sharing=true;prof.share=true;saveProf();$("bShare").textContent="Видимость: вкл";
   db.collection("users").doc(user.uid).set({share:true},{merge:true});
-  startWatch();pushLoc();
-  if(!othersUnsub)othersUnsub=db.collection("locations").where("t",">",Date.now()-600000).onSnapshot(function(s){
+  if(NATIVE&&LN&&LN.requestPermissions){try{LN.requestPermissions()}catch(e){}}
+  refreshTok();startWatch();pushLoc();
+  if(!othersUnsub)othersUnsub=db.collection("locations").where("t",">",Date.now()-21600000).onSnapshot(function(s){
     s.docChanges().forEach(function(ch){var id=ch.doc.id;if(id===user.uid)return;if(ch.type==="removed")delete others[id];else others[id]=ch.doc.data()});
     renderOthers();renderNearby();
   },function(){});
 }
 function stopShare(){
-  sharing=false;prof.share=false;saveProf();$("bShare").textContent="Видимость: выкл";
+  sharing=false;prof.share=false;saveProf();if(NATIVE&&BG&&bgId!=null)nativeWatch(false);$("bShare").textContent="Видимость: выкл";
   db.collection("users").doc(user.uid).set({share:false},{merge:true});
   db.collection("locations").doc(user.uid).delete().catch(function(){});
   if(othersUnsub){othersUnsub();othersUnsub=null}
@@ -747,7 +791,7 @@ function stopShare(){
 }
 $("bShare").onclick=function(){
   if(sharing){stopShare();if($("i-prof"))renderProfile();return}
-  sheet('<h2>Показывать меня другим?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока видимость включена и приложение открыто. Вы тоже увидите их. Отключить можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
+  sheet('<h2>Показывать меня другим?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока включена видимость'+(NATIVE?', в том числе когда приложение свёрнуто или экран выключен (в шторке будет постоянное уведомление).':' и приложение открыто.')+' Вы тоже увидите их. Отключить можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
     $("shOn").onclick=function(){startShare();closeSheet();if($("i-prof"))renderProfile()};$("shNo").onclick=closeSheet});
 };
 var NEAR_M=10000,CUR="S.T.A.L.K.o.i.n",wallet={balance:0,earned:0,spent:0};
@@ -775,7 +819,7 @@ function contactRow(attrs,name,dot,fields,photo){
   return '<button type="button" class="ct" '+attrs+'><div><div class="n"><i class="dotg" style="background:'+dot+'"></i>'+esc(name)+'</div>'+fields.map(function(f){return '<div class="f"><span>'+f[0]+'</span><b>'+esc(f[1])+'</b></div>'}).join("")+'</div>'+(photo?'<img class="ph" src="'+photo+'" alt="">':'<div class="ph">'+esc((name||"?").charAt(0).toUpperCase())+'</div>')+'</button>';
 }
 function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
-function activeOthers(){var out=[],now=Date.now();Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-600000)out.push(Object.assign({id:id},o))});return out}
+function activeOthers(age){var out=[],now=Date.now();age=age||21600000;Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-age)out.push(Object.assign({id:id},o))});return out}
 var trails={},trailLines={},myTrail=[],myLine=null,lastPushPos=null;
 function renderOthers(){
   if(!map)return;
@@ -790,7 +834,7 @@ function renderOthers(){
   Object.keys(oMarkers).forEach(function(id){if(!seen[id]){map.removeLayer(oMarkers[id]);delete oMarkers[id]}});
 }
 setInterval(function(){if(map&&user){renderOthers();renderNearby()}},30000);
-function nearList(){return pos?activeOthers().map(function(o){o.d=dist(pos,o);return o}).filter(function(o){return o.d<=NEAR_M}).sort(function(a,b){return a.d-b.d}):[]}
+function nearList(){return pos?activeOthers(600000).map(function(o){o.d=dist(pos,o);return o}).filter(function(o){return o.d<=NEAR_M}).sort(function(a,b){return a.d-b.d}):[]}
 function renderNearby(){
   var l=nearList(),b=$("nbadge");nearCheck(l);b.hidden=!l.length;b.textContent=l.length;$("n-chats").classList.toggle("hot",l.length>0);
   if(!$("nearby"))return;
@@ -812,7 +856,7 @@ function userSheet(uid){
   db.collection("profiles").doc(uid).get().then(function(s){return s.exists?s.data():{}}).catch(function(){return {}}).then(function(p){
     var nm=p.callsign||name,hasF=!!prof.factionId,me=marks[uid]!=null?marks[uid]:0,fv=fpeople[uid]?fpeople[uid].v:0;
     function row(id,lid,v,cap){return '<div class="rsh">'+cap+'</div>'+rsHTML(id,v)+'<div class="rsl"><span>враг</span><b id="'+lid+'"></b><span>друг</span></div>'}
-    sheet('<h2>'+esc(nm)+'</h2><div class="hr">'+avatar(p.photo,nm)+'<div>'+(p.factionName?'<span class="tag">'+esc(p.factionName)+'</span><br>':'')+(d!=null?'<span class="dim">≈ '+(d>=1000?(d/1000).toFixed(1)+" км":d+" м")+' от вас</span>':'')+'</div></div>'+
+    sheet('<h2>'+esc(nm)+'</h2><div class="hr">'+avatar(p.photo,nm)+'<div>'+(p.factionName?'<span class="tag">'+esc(p.factionName)+'</span><br>':'')+(d!=null?'<span class="dim">≈ '+(d>=1000?(d/1000).toFixed(1)+" км":d+" м")+' от вас</span>':'')+(o.t?'<br><span class="dim">Обновлено: '+ago(o.t)+'</span>':'')+'</div></div>'+
       (hasF?row("rsF","rfl",fv,"Отношение группировки «"+esc(prof.factionName)+"» (видят её участники)"):'')+
       row("rsM","rml",me,"Моё личное отношение")+
       '<div class="rsh">Перевести '+CUR+'</div><div class="gap" style="flex-wrap:nowrap"><input id="uam" type="number" min="1" inputmode="numeric" placeholder="Сумма"><button class="btn" id="usend" type="button">Перевести</button></div>'+

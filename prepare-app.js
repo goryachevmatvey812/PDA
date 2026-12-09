@@ -28,7 +28,7 @@ if (phase === "web") {
   const mf = "android/app/src/main/AndroidManifest.xml";
   let m = fs.readFileSync(mf, "utf8");
   let add = "";
-  for (const p of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "RECORD_AUDIO", "POST_NOTIFICATIONS", "CAMERA", "VIBRATE"]) {
+  for (const p of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "RECORD_AUDIO", "POST_NOTIFICATIONS", "CAMERA", "VIBRATE"]) {
     if (!m.includes("android.permission." + p)) add += '    <uses-permission android:name="android.permission.' + p + '" />\n';
   }
   m = m.replace("</manifest>", add + "</manifest>");
