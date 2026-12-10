@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "894576947054",
+    "project_id": "coffee-spark-ai-barista-347c0",
+    "storage_bucket": "coffee-spark-ai-barista-347c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:894576947054:android:f8539afcd3fba880455b7f",
+        "android_client_info": {
+          "package_name": "com.pda.contact"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "894576947054-q3snl07ppoieplatt6595rhnc8tgb0r7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOTkUSMykzI_3-whWrYpF9CsxAFjvVOmU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "894576947054-q3snl07ppoieplatt6595rhnc8tgb0r7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
