@@ -444,6 +444,7 @@ var BG=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.BackgroundGeolo
 var APP=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.App:null;
 var appActive=true,bgId=null,bgOn=false,bgTok={id:"",exp:0,rt:""};
 if(APP&&APP.addListener){APP.addListener("appStateChange",function(st){appActive=!!st.isActive;if(!appActive&&sharing)refreshTok()})}
+var PUSH=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.PushNotifications:null,myFcm="",pushReady=false;
 var APK_URL="https://github.com/goryachevmatvey812/PDA/releases/latest/download/PDA-Contact.apk";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hhmm(d){d=d||new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
@@ -560,6 +561,7 @@ function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
   initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();
   if(prof.share)startShare();
+  if(NATIVE&&ns.sys)pushInit(false);
   presence();
   setTimeout(function(){if(user&&!sharing&&!ls("zt_asked")){ls("zt_asked",1);$("bShare").click()}},1500);
 }
@@ -723,6 +725,26 @@ function onPos(p){
   if(first)map.setView(ll,15);
   if(sharing){var mvd=lastPushPos?dist(lastPushPos,pos):1e9,el=Date.now()-lastPush;if(el>30000||(mvd>20&&el>6000))pushLoc()}
   renderNearby();
+}
+function callPush(b){
+  if(!window.PUSH_URL||!user)return;
+  user.getIdToken().then(function(t){return fetch(window.PUSH_URL.replace(/\/$/,"")+"/push",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b)})}).catch(function(){});
+}
+function pushInit(ask){
+  if(!PUSH||!user||!window.PUSH_URL)return;
+  if(!pushReady){
+    pushReady=true;
+    PUSH.addListener("registration",function(t){myFcm=t.value;if(user)db.collection("users").doc(user.uid).set({fcmTokens:FV.arrayUnion(t.value)},{merge:true}).catch(function(){})});
+    PUSH.addListener("registrationError",function(){toast("Не удалось подключить push-уведомления")});
+    PUSH.addListener("pushNotificationActionPerformed",function(a){
+      var d=(a.notification&&a.notification.data)||{};
+      if(d.type==="dm")go({t:"dm",id:d.pair,o:d.from,n:d.name});else if(d.type==="money")go({t:"prof"});else if(d.type==="task")go({t:"tac"});
+    });
+  }
+  PUSH.checkPermissions().then(function(p){
+    if(p.receive==="granted")return PUSH.register();
+    if(ask)return PUSH.requestPermissions().then(function(r){if(r.receive==="granted")return PUSH.register()});
+  }).catch(function(){});
 }
 function nativeWatch(bgMode){
   if(bgId!=null&&bgOn===bgMode)return;
@@ -895,7 +917,7 @@ function sendMoney(toUid,toName,amount,done){
   b.set(db.collection("transfers").doc(tid),{from:user.uid,to:toUid,amount:amount,type:"send",ts:Date.now(),fromName:prof.callsign,toName:toName});
   b.set(db.collection("wallets").doc(user.uid),{balance:FV.increment(-amount),spent:FV.increment(amount),lastTx:tid},{merge:true});
   b.set(db.collection("wallets").doc(toUid),{balance:FV.increment(amount),earned:FV.increment(amount),lastTx:tid},{merge:true});
-  b.commit().then(function(){play("coin");toast("Переведено "+fmtM(amount)+" "+CUR+": "+toName);if(done)done()}).catch(function(){toast("Не удалось выполнить перевод")});
+  b.commit().then(function(){callPush({type:"money",tid:tid});play("coin");toast("Переведено "+fmtM(amount)+" "+CUR+": "+toName);if(done)done()}).catch(function(){toast("Не удалось выполнить перевод")});
 }
 function mintMoney(toUid,toName,amount,done){
   amount=Math.floor(+amount);
@@ -903,7 +925,7 @@ function mintMoney(toUid,toName,amount,done){
   var tid=db.collection("transfers").doc().id,b=db.batch();
   b.set(db.collection("transfers").doc(tid),{from:user.uid,to:toUid,amount:amount,type:"mint",ts:Date.now(),fromName:prof.callsign,toName:toName});
   b.set(db.collection("wallets").doc(toUid),{balance:FV.increment(amount),earned:FV.increment(amount),lastTx:tid},{merge:true});
-  b.commit().then(function(){play("coin");toast("Выдано "+fmtM(amount)+" "+CUR+": "+toName);if(done)done()}).catch(function(){toast("Не удалось выдать (нет прав)")});
+  b.commit().then(function(){callPush({type:"money",tid:tid});play("coin");toast("Выдано "+fmtM(amount)+" "+CUR+": "+toName);if(done)done()}).catch(function(){toast("Не удалось выдать (нет прав)")});
 }
 function fillSel(){
   ["mto","mint-to"].forEach(function(id){var el=$(id);if(!el)return;var v=el.value;
@@ -951,7 +973,11 @@ function renderProfile(){
   $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;setPath();saveProf();db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
   $("msend").onclick=function(){var o=$("mto").options[$("mto").selectedIndex];if(!o||!o.value){toast("Выберите получателя");return}sendMoney(o.value,o.getAttribute("data-n"),$("mam").value,function(){$("mam").value="";loadHistory()})};
   if(isAdmin)$("mmint").onclick=function(){var o=$("mint-to").options[$("mint-to").selectedIndex];if(!o||!o.value){toast("Выберите получателя");return}mintMoney(o.value,o.getAttribute("data-n"),$("mint-am").value,function(){$("mint-am").value="";loadHistory()})};
-  $("out").onclick=function(){auth.signOut()};bindNS();
+  $("out").onclick=function(){
+    var t=myFcm;myFcm="";
+    var pr=t?db.collection("users").doc(user.uid).set({fcmTokens:FV.arrayRemove(t)},{merge:true}).catch(function(){}):Promise.resolve();
+    Promise.race([pr,new Promise(function(r){setTimeout(r,1500)})]).then(function(){auth.signOut()});
+  };bindNS();
   var armed=false;
   $("del").onclick=function(){
     if(!armed){armed=true;$("del").textContent="Нажмите ещё раз";setTimeout(function(){armed=false;if($("del"))$("del").textContent="Удалить аккаунт"},4000);return}
@@ -1026,7 +1052,7 @@ function drawTactics(mineRef,mine,mc,rel,keys,own,en,ec){
    (own?'<div class="sec">Боевая задача (глава)</div><label>Название<input id="tt" maxlength="60" value="'+esc(task.title||"")+'"></label><label>Описание<textarea id="tx" maxlength="400">'+esc(task.text||"")+'</textarea></label><div class="gap"><button class="btn pri" id="tsv" type="button">Поставить задачу</button><button class="btn" id="tclr" type="button">Снять задачу</button></div>':'');
   if($("tacsel"))$("tacsel").onchange=function(){tacTarget=$("tacsel").value;renderTactics()};
   if(own){
-    $("tsv").onclick=function(){var t=$("tt").value.trim();if(!t){toast("Укажите название задачи");return}mineRef.update({task:{title:t,text:$("tx").value.trim(),by:prof.callsign,ts:Date.now()}}).then(function(){toast("Задача поставлена");renderTactics()}).catch(function(){toast("Не удалось сохранить")})};
+    $("tsv").onclick=function(){var t=$("tt").value.trim();if(!t){toast("Укажите название задачи");return}mineRef.update({task:{title:t,text:$("tx").value.trim(),by:prof.callsign,ts:Date.now()}}).then(function(){callPush({type:"task",fid:prof.factionId});toast("Задача поставлена");renderTactics()}).catch(function(){toast("Не удалось сохранить")})};
     $("tclr").onclick=function(){mineRef.update({task:FV.delete()}).then(renderTactics)};
   }
 }
@@ -1181,7 +1207,7 @@ function sendMsg(c,text,img,audio){
   var d={uid:user.uid,name:prof.callsign,text:text||"",ts:FV.serverTimestamp()};if(img)d.img=img;if(audio)d.audio=audio;
   if(c.kind==="dm"){var nm={};nm[user.uid]=prof.callsign;nm[c.other]=c.title;
     db.collection("dms").doc(c.id).set({members:[user.uid,c.other],names:nm,last:text||(img?"[фото]":"[голос]"),ts:Date.now(),lastFrom:user.uid},{merge:true}).catch(function(){})}
-  msgCol(c).add(d).catch(function(){toast("Не удалось отправить")});
+  msgCol(c).add(d).then(function(){if(c.kind==="dm")callPush({type:"dm",pair:c.id})}).catch(function(){toast("Не удалось отправить")});
 }
 $("form").onsubmit=function(e){
   e.preventDefault();var v=$("in").value.trim();if(!ctx||(!v&&!att.img&&!att.audio))return;
@@ -1230,7 +1256,7 @@ function notify(kind,title,body,target,tag){
   feed.unshift({k:kind,t:title,b:body||"",ts:Date.now(),g:target||null,r:0});feed=feed.slice(0,50);feedUn++;feedSave();bellUpd();
   toast(title+(body?": "+body:""));
   if(ns.vib&&navigator.vibrate){try{navigator.vibrate([120,60,120])}catch(e){}}
-  if(NATIVE&&LN&&ns.sys&&document.hidden){try{LN.schedule({notifications:[{id:Math.floor(Date.now()%2147483647),title:title,body:body||"",channelId:"pda",extra:{g:target||null}}]})}catch(e){}return}
+  if(NATIVE&&LN&&ns.sys&&document.hidden&&!(myFcm&&(kind==="dm"||kind==="money"||(target&&target.t==="tac")))){try{LN.schedule({notifications:[{id:Math.floor(Date.now()%2147483647),title:title,body:body||"",channelId:"pda",extra:{g:target||null}}]})}catch(e){}return}
   if(ns.sys&&("Notification" in window)&&Notification.permission==="granted"&&document.hidden){
     var o={body:body||"",tag:tag||kind,icon:"icon-192.png",badge:"icon-192.png",renotify:true,data:{g:target||null}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,o)}).catch(function(){try{new Notification(title,o)}catch(e){}});
@@ -1315,7 +1341,7 @@ function bindNS(){
   $("nsys").onclick=function(){
     if(NATIVE&&LN){
       if(ns.sys){ns.sys=false;nsSave();renderProfile();return}
-      LN.requestPermissions().then(function(r){ns.sys=r.display==="granted";nsSave();renderProfile();if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
+      LN.requestPermissions().then(function(r){ns.sys=r.display==="granted";nsSave();renderProfile();if(ns.sys)pushInit(true);if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
       return;
     }
     if(!("Notification" in window)){toast("Браузер не поддерживает уведомления");return}

@@ -25,6 +25,8 @@ if (phase === "web") {
   fs.writeFileSync("www/index.html", h);
   console.log("www готова");
 } else if (phase === "android") {
+  // Файл Firebase для push-уведомлений (по желанию)
+  if (fs.existsSync("google-services.json")) fs.copyFileSync("google-services.json", "android/app/google-services.json");
   const mf = "android/app/src/main/AndroidManifest.xml";
   let m = fs.readFileSync(mf, "utf8");
   let add = "";
