@@ -9,7 +9,7 @@ const rm = (p) => fs.rmSync(p, { recursive: true, force: true });
 if (phase === "web") {
   rm("www");
   fs.mkdirSync("www/lib", { recursive: true });
-  for (const f of ["index.html", "firebase-config.js", "manifest.json", "icon-192.png", "icon-512.png"]) {
+  for (const f of ["index.html", "firebase-config.js", "mesh.js", "manifest.json", "icon-192.png", "icon-512.png"]) {
     fs.copyFileSync(f, path.join("www", f));
   }
   for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) {
@@ -30,12 +30,39 @@ if (phase === "web") {
   const mf = "android/app/src/main/AndroidManifest.xml";
   let m = fs.readFileSync(mf, "utf8");
   let add = "";
-  for (const p of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "RECORD_AUDIO", "POST_NOTIFICATIONS", "CAMERA", "VIBRATE"]) {
-    if (!m.includes("android.permission." + p)) add += '    <uses-permission android:name="android.permission.' + p + '" />\n';
+  // Разрешения приложения и рации (Bluetooth / Wi-Fi Direct без интернета)
+  for (const p of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "RECORD_AUDIO", "POST_NOTIFICATIONS", "CAMERA", "VIBRATE",
+    "BLUETOOTH_ADVERTISE", "BLUETOOTH_CONNECT", "BLUETOOTH_SCAN", "NEARBY_WIFI_DEVICES", "ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE", "ACCESS_NETWORK_STATE", "CHANGE_NETWORK_STATE"]) {
+    if (!m.includes('android.permission.' + p + '"')) add += '    <uses-permission android:name="android.permission.' + p + '" />\n';
+  }
+  for (const p of ["BLUETOOTH", "BLUETOOTH_ADMIN"]) {
+    if (!m.includes('android.permission.' + p + '"')) add += '    <uses-permission android:name="android.permission.' + p + '" android:maxSdkVersion="30" />\n';
   }
   m = m.replace("</manifest>", add + "</manifest>");
   if (!m.includes("screenOrientation")) m = m.replace("<activity", '<activity android:screenOrientation="sensorLandscape"');
   fs.writeFileSync(mf, m);
+  // Рация: нативный плагин, регистрация в MainActivity и зависимость Google Nearby
+  const javaDir = "android/app/src/main/java/com/pda/contact/";
+  fs.mkdirSync(javaDir, { recursive: true });
+  fs.copyFileSync("MeshPlugin.java", javaDir + "MeshPlugin.java");
+  fs.writeFileSync(javaDir + "MainActivity.java",
+    "package com.pda.contact;\n\n" +
+    "import android.os.Bundle;\n" +
+    "import com.getcapacitor.BridgeActivity;\n\n" +
+    "public class MainActivity extends BridgeActivity {\n" +
+    "    @Override\n" +
+    "    public void onCreate(Bundle savedInstanceState) {\n" +
+    "        registerPlugin(MeshPlugin.class);\n" +
+    "        super.onCreate(savedInstanceState);\n" +
+    "    }\n" +
+    "}\n");
+  const gf = "android/app/build.gradle";
+  let g = fs.readFileSync(gf, "utf8");
+  if (!g.includes("play-services-nearby")) {
+    if (!/^dependencies\s*\{/m.test(g)) { console.error("В build.gradle не найден блок dependencies"); process.exit(1); }
+    g = g.replace(/^dependencies\s*\{/m, "dependencies {\n    implementation 'com.google.android.gms:play-services-nearby:19.3.0'");
+    fs.writeFileSync(gf, g);
+  }
   // иконка приложения
   const res = "android/app/src/main/res/";
   rm(res + "mipmap-anydpi-v26");

@@ -377,6 +377,7 @@ body.typing header,body.typing .bz-r{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="mesh.js"></script>
 </head>
 <body>
 <div id="rot"><div><div class="phone"></div><p>Поверните телефон горизонтально</p><button class="btn" id="rotgo" type="button">Продолжить в вертикальном режиме</button></div></div>
@@ -429,7 +430,8 @@ body.typing header,body.typing .bz-r{display:none}
 
     <section class="scr" id="s-chats">
       <div class="gap" style="flex-wrap:nowrap;margin-top:0"><input id="find" maxlength="24" placeholder="Поиск сталкера по позывному"><button class="btn" id="findb" type="button">Обновить</button></div>
-      <div id="normal"><div class="sec">Рядом (до 10 км)</div><div id="nearby" class="dim">Включите видимость на карте, чтобы видеть других.</div>
+      <div id="normal"><div class="sec">Рация (без интернета)</div><div id="meshbox"></div>
+      <div class="sec">Рядом (до 10 км)</div><div id="nearby" class="dim">Включите видимость на карте, чтобы видеть других.</div>
       <div class="sec">Личные чаты</div><div id="dlist" class="dim">Пока нет</div>
       <div class="sec">Общие каналы</div><div id="rlist"></div></div>
       <div class="sec">Все сталкеры<span id="stcount" class="dim"></span></div><div id="stlist" class="dim">Загрузка…</div>
@@ -575,11 +577,11 @@ function teardown(){
   sharing=false;others={};
   if(map){Object.keys(pinObjs).forEach(function(k){map.removeLayer(pinObjs[k])});Object.keys(oMarkers).forEach(function(k){map.removeLayer(oMarkers[k])});if(meMarker){map.removeLayer(meMarker);meMarker=null}}
   Object.keys(pubObjs).forEach(function(k){try{map.removeLayer(pubObjs[k])}catch(e){}});pubObjs={};pubData={};
-  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();
+  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();if(window.Mesh){Mesh.ui=null;Mesh.onIncoming=null;Mesh.stop(true)}
 }
 function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
-  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();
+  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();meshEnter();
   if(prof.share)startShare();
   if(NATIVE&&ns.sys)pushInit(false);
   if(isAdmin)setTimeout(function(){accrue(false)},4000);
@@ -1539,6 +1541,37 @@ function renderRooms(){
   $("rlist").innerHTML=ROOMS.map(function(r){return contactRow('data-k="'+r[0]+'"',r[1],COL.green,[["тип","общий канал"]])}).join("");
   Array.prototype.forEach.call($("rlist").querySelectorAll(".ct"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");openChat({kind:"room",id:k,title:ROOMS.filter(function(r){return r[0]===k})[0][1]})}});
 }
+
+/* ---------- рация без интернета ---------- */
+function meshEnter(){
+  if(!window.Mesh)return;
+  Mesh.uid=user.uid;Mesh.init();
+  Mesh.ui=function(){renderMesh();if(ctx&&ctx.kind==="mesh")refreshMeshChat()};
+  Mesh.onIncoming=function(m){if(!(ctx&&ctx.kind==="mesh"&&document.visibilityState!=="hidden"))notify("msg","Рация · "+m.n,m.t,null,"mesh")};
+  renderMesh();
+  if(Mesh.supported&&Mesh.wanted())Mesh.start().catch(function(){});
+}
+function renderMesh(){
+  var el=$("meshbox");if(!el)return;
+  if(!window.Mesh||!Mesh.supported){el.innerHTML='<div class="dim">Рация работает только в приложении для Android.</div>';return}
+  el.innerHTML=contactRow('data-mesh="open"',"Эфир рации",Mesh.on?COL.green:COL.red,[["состояние",Mesh.on?"включена":"выключена"],["телефонов рядом",String(Mesh.peers)],["сообщений в памяти",String(Mesh.log.length)]])
+    +'<div class="gap"><button class="btn" id="meshtg" type="button">'+(Mesh.on?"Выключить рацию":"Включить рацию")+'</button></div>'
+    +(Mesh.err?'<div class="dim" style="font-size:12px">'+esc(Mesh.err)+'</div>':'');
+  el.querySelector(".ct").onclick=openMesh;
+  $("meshtg").onclick=function(){
+    if(Mesh.on){Mesh.stop(false);return}
+    Mesh.start().catch(function(e){toast("Не удалось включить рацию: "+((e&&e.message)||"нет разрешений"))});
+  };
+}
+function openMesh(){
+  closeChat();ctx={kind:"mesh",id:"all",title:"Рация · эфир"};att={img:"",audio:""};showAtt();
+  $("ct").textContent=ctx.title;$("in").maxLength=Mesh.MAX_LEN;$("chat").classList.add("on");refreshMeshChat();
+  if(!Mesh.on)toast("Рация выключена: сообщения уйдут, когда включите её");
+}
+function refreshMeshChat(){
+  msgs=Mesh.log.map(function(m){return {uid:m.u,name:m.n,text:m.t,ts:{toDate:function(){return new Date(m.ts)}}}});
+  drawMsgs();
+}
 function other(d){return d.members.filter(function(m){return m!==user.uid})[0]}
 function renderDialogs(){
   var el=$("dlist");if(!el)return;
@@ -1558,7 +1591,7 @@ function openChat(c){
     msgs=s.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});x.pend=d.metadata.hasPendingWrites;return x}).reverse();drawMsgs();
   },function(){});
 }
-function closeChat(){if(chatUnsub){chatUnsub();chatUnsub=null}ctx=null;$("chat").classList.remove("on")}
+function closeChat(){if(chatUnsub){chatUnsub();chatUnsub=null}ctx=null;$("in").maxLength=300;$("chat").classList.remove("on")}
 $("back").onclick=closeChat;
 function drawMsgs(){
   var el=$("msgs"),near=el.scrollHeight-el.scrollTop-el.clientHeight<90,lastD="",lastU="";
@@ -1583,7 +1616,9 @@ function sendMsg(c,text,img,audio){
 }
 $("form").onsubmit=function(e){
   e.preventDefault();var v=$("in").value.trim();if(!ctx||(!v&&!att.img&&!att.audio))return;
-  play("send");sendMsg(ctx,v,att.img,att.audio);$("in").value="";att={img:"",audio:""};showAtt();
+  play("send");
+  if(ctx.kind==="mesh"){if(att.img||att.audio)toast("По рации только текст");Mesh.send(v,user.uid,prof.callsign);$("in").value="";att={img:"",audio:""};showAtt();refreshMeshChat();return}
+  sendMsg(ctx,v,att.img,att.audio);$("in").value="";att={img:"",audio:""};showAtt();
 };
 var stalkers=[],stLoaded=0;
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"только что":m<60?m+" мин назад":m<1440?Math.floor(m/60)+" ч назад":Math.floor(m/1440)+" дн назад"}
