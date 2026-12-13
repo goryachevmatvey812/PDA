@@ -371,6 +371,11 @@ body.typing header,body.typing .bz-r{display:none}
 .gcard{background:#1a1c26;border:1px solid #2b2d38;color:#c9d0e6;padding:14px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .gcard b{font:500 15px var(--sans)}
 .gcard span{font:11px var(--mono);color:#7d8296}
+.m video{display:block;max-width:100%;max-height:260px;margin-top:6px}
+.m .btn{display:block;margin-top:6px;font-size:13px;padding:6px 9px;text-align:left}
+select{background:var(--bg);border:1px solid var(--line);padding:11px;color:var(--text);font-size:15px;width:100%}
+#ptt{width:100%;padding:24px 10px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+#ptt.rec{background:#7a1f1f;border-color:#d6453d}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -378,6 +383,7 @@ body.typing header,body.typing .bz-r{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="mesh.js"></script>
+<script src="extras.js"></script>
 </head>
 <body>
 <div id="rot"><div><div class="phone"></div><p>Поверните телефон горизонтально</p><button class="btn" id="rotgo" type="button">Продолжить в вертикальном режиме</button></div></div>
@@ -431,6 +437,8 @@ body.typing header,body.typing .bz-r{display:none}
     <section class="scr" id="s-chats">
       <div class="gap" style="flex-wrap:nowrap;margin-top:0"><input id="find" maxlength="24" placeholder="Поиск сталкера по позывному"><button class="btn" id="findb" type="button">Обновить</button></div>
       <div id="normal"><div class="sec">Рация (без интернета)</div><div id="meshbox"></div>
+      <div class="sec">Радио-эфир</div><div id="radiobox"></div>
+      <div class="sec">Группы</div><div id="glist" class="dim">Пока нет</div><div class="gap"><button class="btn" id="gnew" type="button">Создать группу</button><button class="btn" id="gjoin" type="button">Вступить по коду</button></div>
       <div class="sec">Рядом (до 10 км)</div><div id="nearby" class="dim">Включите видимость на карте, чтобы видеть других.</div>
       <div class="sec">Личные чаты</div><div id="dlist" class="dim">Пока нет</div>
       <div class="sec">Общие каналы</div><div id="rlist"></div></div>
@@ -442,7 +450,7 @@ body.typing header,body.typing .bz-r{display:none}
       <div id="chead"><button class="btn" id="back" type="button">Назад</button><strong id="ct"></strong></div>
       <div id="msgs" aria-live="polite"></div>
       <div id="attc"></div>
-      <form id="form" autocomplete="off"><button class="btn" type="button" id="cph">Фото</button><button class="btn" type="button" id="cau">Голос</button><input id="in" maxlength="300" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send"><button class="btn pri" type="submit">Отправить</button></form>
+      <form id="form" autocomplete="off"><button class="btn" type="button" id="cplus" aria-label="Вложение">＋ Вложение</button><input id="in" maxlength="300" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send"><button class="btn pri" type="submit">Отправить</button></form>
     </section>
     <div id="game" hidden>
       <div class="ghead"><button class="btn" id="gx" type="button" style="padding:3px 10px">Выход</button><strong id="gt"></strong><span>Очки: <b id="gs">0</b></span><span id="gb"></span></div>
@@ -577,13 +585,14 @@ function teardown(){
   sharing=false;others={};
   if(map){Object.keys(pinObjs).forEach(function(k){map.removeLayer(pinObjs[k])});Object.keys(oMarkers).forEach(function(k){map.removeLayer(oMarkers[k])});if(meMarker){map.removeLayer(meMarker);meMarker=null}}
   Object.keys(pubObjs).forEach(function(k){try{map.removeLayer(pubObjs[k])}catch(e){}});pubObjs={};pubData={};
-  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();if(window.Mesh){Mesh.ui=null;Mesh.onIncoming=null;Mesh.stop(true)}
+  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();if(window.Mesh){Mesh.ui=null;Mesh.onIncoming=null;Mesh.onRadio=null;Mesh.stop(true)}if(window.XT)XT.leave();
 }
 function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
-  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();meshEnter();
+  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();meshEnter();if(window.XT)XT.enter();
   if(prof.share)startShare();
-  if(NATIVE&&ns.sys)pushInit(false);
+  if(NATIVE){if(!ls("zt_pushasked")){ls("zt_pushasked",1);setTimeout(function(){pushInit(true)},1200)}else if(ns.sys)pushInit(false)}
+  flushPush();
   if(isAdmin)setTimeout(function(){accrue(false)},4000);
   presence();
   setTimeout(function(){if(user&&!sharing&&!ls("zt_asked")){ls("zt_asked",1);$("bShare").click()}},1500);
@@ -756,9 +765,36 @@ function onPos(p){
   if(sharing){var mvd=lastPushPos?dist(lastPushPos,pos):1e9,el=Date.now()-lastPush;if(el>30000||(mvd>20&&el>6000))pushLoc()}
   renderNearby();
 }
+var pushQ=ls("zt_pushq")||[],pushBusy=false;
 function callPush(b){
   if(!window.PUSH_URL||!user)return;
-  user.getIdToken().then(function(t){return fetch(window.PUSH_URL.replace(/\/$/,"")+"/push",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b)})}).catch(function(){});
+  b.qid=Date.now()+"-"+Math.random().toString(36).slice(2,8);b.qts=Date.now();b.quid=user.uid;
+  pushQ.push(b);ls("zt_pushq",pushQ.slice(-40));flushPush();
+}
+function flushPush(){
+  if(pushBusy||!pushQ.length||!user||!window.PUSH_URL||!navigator.onLine)return;
+  var b=pushQ[0];
+  if(b.quid!==user.uid||Date.now()-b.qts>1800000){pushQ.shift();ls("zt_pushq",pushQ);return flushPush()}
+  pushBusy=true;
+  user.getIdToken().then(function(t){
+    return fetch(window.PUSH_URL.replace(/\/$/,"")+"/push",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b)});
+  }).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {s:r.status,d:d||{}}})}).then(function(x){
+    pushBusy=false;
+    if(x.s===200&&x.d.next){b.skip=x.d.next;ls("zt_pushq",pushQ);flushPush();return}
+    if(x.s===200||(x.s>=400&&x.s<500&&x.s!==401&&x.s!==429)){pushQ.shift();ls("zt_pushq",pushQ);flushPush()}
+  }).catch(function(){pushBusy=false});
+}
+setInterval(flushPush,20000);window.addEventListener("online",flushPush);
+function testPush(){
+  if(!window.PUSH_URL||!user){toast("Сервер уведомлений не подключён");return}
+  if(!navigator.onLine){toast("Нет интернета");return}
+  user.getIdToken().then(function(t){return fetch(window.PUSH_URL.replace(/\/$/,"")+"/push",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({type:"test"})})})
+  .then(function(r){return r.json().then(function(d){return {s:r.status,d:d}})}).then(function(x){
+    if(x.s!==200)toast("Сервер уведомлений вернул ошибку "+x.s+(x.d&&x.d.error?" ("+x.d.error+")":""));
+    else if(!x.d.devices)toast("Телефон не зарегистрирован: разрешите уведомления и перезапустите приложение");
+    else if(!x.d.sent)toast("Сервер не смог доставить уведомление. Проверьте ключ SA_JSON в воркере");
+    else toast("Отправлено. Закройте приложение: уведомление придёт через несколько секунд");
+  }).catch(function(){toast("Не удалось связаться с сервером уведомлений")});
 }
 function pushInit(ask){
   if(!PUSH||!user||!window.PUSH_URL)return;
@@ -768,12 +804,16 @@ function pushInit(ask){
     PUSH.addListener("registrationError",function(){toast("Не удалось подключить push-уведомления")});
     PUSH.addListener("pushNotificationActionPerformed",function(a){
       var d=(a.notification&&a.notification.data)||{};
-      if(d.type==="dm")go({t:"dm",id:d.pair,o:d.from,n:d.name});else if(d.type==="money")go({t:"prof"});else if(d.type==="task")go({t:"tac"});
+      if(d.type==="dm")go({t:"dm",id:d.pair,o:d.from,n:d.name});else if(d.type==="group")go({t:"gch",gid:d.gid,cid:d.cid,n:d.name});else if(d.type==="money")go({t:"prof"});else if(d.type==="task")go({t:"tac"});
+    });
+    PUSH.addListener("pushNotificationReceived",function(n){
+      var d=n.data||{};
+      if(d.type==="group"&&!(ctx&&ctx.kind==="gch"&&ctx.gid===d.gid&&ctx.cid===d.cid))notify("dm",n.title||"Новое сообщение",n.body||"",{t:"gch",gid:d.gid,cid:d.cid,n:d.name},"g-"+d.gid);
     });
   }
   PUSH.checkPermissions().then(function(p){
     if(p.receive==="granted")return PUSH.register();
-    if(ask)return PUSH.requestPermissions().then(function(r){if(r.receive==="granted")return PUSH.register()});
+    if(ask)return PUSH.requestPermissions().then(function(r){if(r.receive==="granted"){ns.sys=true;nsSave();renderProfile();return PUSH.register()}});
   }).catch(function(){});
 }
 function nativeWatch(bgMode){
@@ -1536,7 +1576,7 @@ function noteToChat(id){
 }
 
 /* ---------- чаты ---------- */
-var ROOMS=[["world","Общий канал"],["route","Маршруты"],["group","Группа"],["help","Поддержка"]],dms=[],ctx=null,msgs=[],chatUnsub=null,att={img:"",audio:""};
+var ROOMS=[["world","Общий канал"],["route","Маршруты"],["group","Группа"],["help","Поддержка"]],dms=[],ctx=null,msgs=[],chatUnsub=null,att={img:"",audio:"",file:null,loc:null};
 function renderRooms(){
   $("rlist").innerHTML=ROOMS.map(function(r){return contactRow('data-k="'+r[0]+'"',r[1],COL.green,[["тип","общий канал"]])}).join("");
   Array.prototype.forEach.call($("rlist").querySelectorAll(".ct"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");openChat({kind:"room",id:k,title:ROOMS.filter(function(r){return r[0]===k})[0][1]})}});
@@ -1564,7 +1604,7 @@ function renderMesh(){
   };
 }
 function openMesh(){
-  closeChat();ctx={kind:"mesh",id:"all",title:"Рация · эфир"};att={img:"",audio:""};showAtt();
+  closeChat();ctx={kind:"mesh",id:"all",title:"Рация · эфир"};att={img:"",audio:"",file:null,loc:null};showAtt();
   $("ct").textContent=ctx.title;$("in").maxLength=Mesh.MAX_LEN;$("chat").classList.add("on");refreshMeshChat();
   if(!Mesh.on)toast("Рация выключена: сообщения уйдут, когда включите её");
 }
@@ -1583,42 +1623,55 @@ function renderDialogs(){
 }
 function pairId(a,b){return a<b?a+"_"+b:b+"_"+a}
 function openDM(o,name){openChat({kind:"dm",id:pairId(user.uid,o),title:name,other:o})}
-function msgCol(c){return db.collection(c.kind==="room"?"chats":"dms").doc(c.id).collection("messages")}
+function msgCol(c){if(c.kind==="gch")return db.collection("groups").doc(c.gid).collection("channels").doc(c.cid).collection("messages");return db.collection(c.kind==="room"?"chats":"dms").doc(c.id).collection("messages")}
 function openChat(c){
-  closeChat();ctx=c;msgs=[];att={img:"",audio:""};showAtt();
+  closeChat();ctx=c;msgs=[];att={img:"",audio:"",file:null,loc:null};showAtt();
   $("ct").textContent=c.title;$("chat").classList.add("on");drawMsgs();
   chatUnsub=msgCol(c).orderBy("ts","desc").limit(100).onSnapshot({includeMetadataChanges:true},function(s){
-    msgs=s.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});x.pend=d.metadata.hasPendingWrites;return x}).reverse();drawMsgs();
+    msgs=s.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});x.pend=d.metadata.hasPendingWrites;x.id=d.id;return x}).reverse();drawMsgs();
   },function(){});
 }
 function closeChat(){if(chatUnsub){chatUnsub();chatUnsub=null}ctx=null;$("in").maxLength=300;$("chat").classList.remove("on")}
 $("back").onclick=closeChat;
 function drawMsgs(){
   var el=$("msgs"),near=el.scrollHeight-el.scrollTop-el.clientHeight<90,lastD="",lastU="";
-  el.innerHTML=msgs.length?msgs.map(function(m){
+  el.innerHTML=msgs.length?msgs.map(function(m,i){
     var d=m.ts&&m.ts.toDate?m.ts.toDate():new Date(),day=d.toLocaleDateString("ru-RU"),h="";
     if(day!==lastD){h+='<div class="dsep">'+day+'</div>';lastD=day;lastU=""}
     var me=m.uid===user.uid,first=m.uid!==lastU;lastU=m.uid;
-    return h+'<div class="m'+(me?' me':'')+(first?'':' cont')+'">'+(first&&!me?'<b>'+esc(m.name||"?")+'</b>':'')+esc(m.text||"")+(m.img?'<img src="'+m.img+'" alt="">':'')+(m.audio?'<audio controls src="'+m.audio+'"></audio>':'')+'<i'+(m.pend?' class="pend"':'')+'>'+hhmm(d)+(m.pend?' · ждёт отправки':'')+'</i></div>';
+    return h+'<div class="m'+(me?' me':'')+(first?'':' cont')+'">'+(first&&!me?'<b>'+esc(m.name||"?")+'</b>':'')+esc(m.text||"")+(m.img&&String(m.img).indexOf("data:image/")===0?'<img src="'+esc(m.img)+'" alt="">':'')+(m.audio&&String(m.audio).indexOf("data:audio/")===0?'<audio controls src="'+esc(m.audio)+'"></audio>':'')+(window.XT?XT.extra(m,i):'')+'<i'+(m.pend?' class="pend"':'')+'>'+hhmm(d)+(m.pend?' · ждёт отправки':'')+'</i></div>';
   }).join(""):'<div class="dim">Сообщений пока нет.</div>';
   if(near)el.scrollTop=el.scrollHeight;
 }
 $("in").addEventListener("focus",function(){document.body.classList.add("typing");setTimeout(function(){var m=$("msgs");m.scrollTop=m.scrollHeight},250)});
 $("in").addEventListener("blur",function(){document.body.classList.remove("typing")});
-function showAtt(){$("attc").textContent=(att.img?"Фото прикреплено. ":"")+(att.audio?"Голос прикреплён.":"")}
-$("cph").onclick=function(){pickImage(function(f){shrink(f,800,.7).then(function(d){att.img=d;showAtt()}).catch(function(){toast("Не удалось обработать фото")})})};
-$("cau").onclick=function(){recToggle($("cau"),function(d){att.audio=d;showAtt()})};
-function sendMsg(c,text,img,audio){
-  var d={uid:user.uid,name:prof.callsign,text:text||"",ts:FV.serverTimestamp()};if(img)d.img=img;if(audio)d.audio=audio;
+function showAtt(){
+  var a=[];if(att.img)a.push("фото");if(att.audio)a.push("голос");
+  if(att.file)a.push((att.file.meta.k==="video"?"видео":att.file.meta.k==="audio"?"аудио":"файл")+" «"+esc(att.file.meta.name)+"»");
+  if(att.loc)a.push(att.loc.label?"метка «"+esc(att.loc.label)+"»":"координаты");
+  $("attc").innerHTML=a.length?"Прикреплено: "+a.join(", ")+' <button type="button" class="lnk" id="attx">убрать</button>':"";
+  if(a.length)$("attx").onclick=function(){att={img:"",audio:"",file:null,loc:null};showAtt()};
+}
+$("cplus").onclick=function(){if(window.XT)XT.attach()};
+function sendMsg(c,text,img,audio,file,loc){
+  var d={uid:user.uid,name:prof.callsign,text:text||"",ts:FV.serverTimestamp()};
+  if(img)d.img=img;if(audio)d.audio=audio;if(loc)d.loc=loc;if(file)d.file=file.meta;
+  var last=text||(img?"[фото]":audio?"[голос]":file?"[вложение]":loc?"[координаты]":"");
   if(c.kind==="dm"){var nm={};nm[user.uid]=prof.callsign;nm[c.other]=c.title;
-    db.collection("dms").doc(c.id).set({members:[user.uid,c.other],names:nm,last:text||(img?"[фото]":"[голос]"),ts:Date.now(),lastFrom:user.uid},{merge:true}).catch(function(){})}
-  msgCol(c).add(d).then(function(){if(c.kind==="dm")callPush({type:"dm",pair:c.id})}).catch(function(){toast("Не удалось отправить")});
+    db.collection("dms").doc(c.id).set({members:[user.uid,c.other],names:nm,last:last,ts:Date.now(),lastFrom:user.uid},{merge:true}).catch(function(){})}
+  var ref=msgCol(c).doc(),b=db.batch();
+  b.set(ref,d);
+  if(file&&file.chunks)file.chunks.forEach(function(p,i){b.set(ref.collection("chunks").doc(String(i)),{d:p})});
+  b.commit().then(function(){
+    if(c.kind==="dm")callPush({type:"msg",kind:"dm",pair:c.id,mid:ref.id});
+    else if(c.kind==="gch")callPush({type:"msg",kind:"group",gid:c.gid,cid:c.cid,mid:ref.id});
+  }).catch(function(){toast("Не удалось отправить")});
 }
 $("form").onsubmit=function(e){
-  e.preventDefault();var v=$("in").value.trim();if(!ctx||(!v&&!att.img&&!att.audio))return;
+  e.preventDefault();var v=$("in").value.trim();if(!ctx||(!v&&!att.img&&!att.audio&&!att.file&&!att.loc))return;
   play("send");
-  if(ctx.kind==="mesh"){if(att.img||att.audio)toast("По рации только текст");Mesh.send(v,user.uid,prof.callsign);$("in").value="";att={img:"",audio:""};showAtt();refreshMeshChat();return}
-  sendMsg(ctx,v,att.img,att.audio);$("in").value="";att={img:"",audio:""};showAtt();
+  if(ctx.kind==="mesh"){if(att.img||att.audio||att.file||att.loc)toast("По рации только текст");Mesh.send(v,user.uid,prof.callsign);$("in").value="";att={img:"",audio:"",file:null,loc:null};showAtt();refreshMeshChat();return}
+  sendMsg(ctx,v,att.img,att.audio,att.file,att.loc);$("in").value="";att={img:"",audio:"",file:null,loc:null};showAtt();
 };
 var stalkers=[],stLoaded=0;
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"только что":m<60?m+" мин назад":m<1440?Math.floor(m/60)+" ч назад":Math.floor(m/1440)+" дн назад"}
@@ -1674,6 +1727,7 @@ function go(g){
   if(!g)return;closeSheet();
   if(g.t==="dm"){tab("s-chats");openChat({kind:"dm",id:g.id,title:g.n,other:g.o})}
   else if(g.t==="room"){tab("s-chats");openChat({kind:"room",id:g.id,title:g.n})}
+  else if(g.t==="gch"){tab("s-chats");if(window.XT)XT.openChannel(g.gid,g.cid,g.n)}
   else if(g.t==="fac"){tab("s-info");var b=document.querySelector('.sub button[data-p="fac"]');if(b)b.click()}
   else if(g.t==="near")tab("s-chats");
   else if(g.t==="prof"||g.t==="tac"||g.t==="bank"){tab("s-info");var b2=document.querySelector('.sub button[data-p="'+g.t+'"]');if(b2)b2.click()}
@@ -1740,14 +1794,15 @@ function nsHTML(){
   return '<div class="sec">Уведомления</div><div class="card"><div class="gap"><button class="btn'+(on?'':' pri')+'" id="nsys" type="button">'+(on?'Системные уведомления: включены':'Включить системные уведомления')+'</button></div>'+
    (perm==="denied"?'<div class="err">Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.</div>':'')+
    cb("dm","Личные сообщения")+cb("rooms","Общие каналы")+cb("near","Кто-то рядом (до 10 км)")+cb("fac","Группировки")+cb("vib","Вибрация")+cb("snd","Звуки")+'<label>Громкость<input type="range" id="vol" min="0" max="10" value="'+ns.vol+'"></label>'+
-   '<div class="dim" style="font-size:12px;margin-top:6px">Уведомления приходят, пока приложение запущено, в том числе в фоне. Колокольчик вверху хранит последние 50 событий.</div></div>';
+   '<div class="gap"><button class="btn" id="ntest" type="button">Проверить уведомление</button></div><div class="dim" style="font-size:12px;margin-top:6px">Сообщения, группы, переводы и задачи приходят в шторку телефона, даже если приложение закрыто. Если не приходят: в настройках телефона разрешите PDA-Contact автозапуск и уберите ограничение батареи. Колокольчик вверху хранит последние 50 событий.</div></div>';
 }
 function bindNS(){
   if($("vol")){$("vol").oninput=function(){ns.vol=+$("vol").value;nsSave()};$("vol").onchange=function(){play("msg")}}
   Array.prototype.forEach.call(document.querySelectorAll("[data-ns]"),function(c){c.onchange=function(){var k=c.getAttribute("data-ns");ns[k]=c.checked;nsSave();if(k==="rooms")roomWatch()}});
+  $("ntest").onclick=testPush;
   $("nsys").onclick=function(){
     if(NATIVE&&LN){
-      if(ns.sys){ns.sys=false;nsSave();renderProfile();return}
+      if(ns.sys){ns.sys=false;nsSave();if(myFcm&&user)db.collection("users").doc(user.uid).set({fcmTokens:FV.arrayRemove(myFcm)},{merge:true}).catch(function(){});renderProfile();return}
       LN.requestPermissions().then(function(r){ns.sys=r.display==="granted";nsSave();renderProfile();if(ns.sys)pushInit(true);if(ns.sys)notify("sys","Уведомления включены","Сообщения и события будут приходить сюда",null,"sys")});
       return;
     }

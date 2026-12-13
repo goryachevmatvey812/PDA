@@ -7,7 +7,7 @@
   var NAT = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var P = NAT && window.Capacitor.Plugins ? window.Capacitor.Plugins.Mesh : null;
 
-  var TTL = 40, MAX_LEN = 200, KEEP = 300, AGE = 3 * 86400000, SEEN_MAX = 2000, SYNC_N = 60;
+  var RTTL = 25, TTL = 40, MAX_LEN = 200, KEEP = 300, AGE = 3 * 86400000, SEEN_MAX = 2000, SYNC_N = 60;
   var M = { supported: !!P, on: false, peers: 0, log: [], MAX_LEN: MAX_LEN, ui: null, onIncoming: null, err: "" };
   var seen = {}, seenList = [], rate = {}, hooked = false;
 
@@ -54,9 +54,28 @@
     return r.n <= 30;
   }
 
+  // Радио-передача: не хранится, пересылается дальше, а приём решает index.html (частота и радиус)
+  function radioIn(m, ev) {
+    if (typeof m.i !== "string" || m.i.length > 24 || typeof m.u !== "string" || m.u.length > 64 ||
+        typeof m.ts !== "number" || typeof m.lat !== "number" || typeof m.lon !== "number" ||
+        typeof m.r !== "number" || typeof m.f !== "number") return;
+    if (m.a !== undefined && (typeof m.a !== "string" || m.a.length > 31000)) return;
+    if (m.t !== undefined && typeof m.t !== "string") return;
+    if (seen[m.i]) return;
+    var now = Date.now();
+    if (m.ts > now + 600000 || m.ts < now - 120000) return;
+    if (!okRate(m.u)) return;
+    mark(m.i);
+    var c = { k: "r", i: m.i, u: m.u, n: String(m.n || "?").slice(0, 24), lat: m.lat, lon: m.lon, r: m.r, f: m.f, ts: m.ts, t: String(m.t || "").slice(0, 200), a: m.a || "" };
+    var h = Math.max(0, Math.min(RTTL, m.h | 0));
+    if (h > 1) { c.h = h - 1; sendRaw(JSON.stringify(c), null, ev.from); }
+    if (M.onRadio) { try { M.onRadio(c); } catch (e) {} }
+  }
+
   function incoming(ev) {
     var m;
     try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m && m.k === "r") return radioIn(m, ev);
     if (!m || typeof m.i !== "string" || m.i.length > 24 || typeof m.u !== "string" || m.u.length > 64 ||
         typeof m.t !== "string" || typeof m.ts !== "number") return;
     if (seen[m.i]) return;
@@ -140,6 +159,17 @@
     sendRaw(pack(m, TTL - 1), null, null);
     ui();
     return m;
+  };
+
+  // Передать радио-сообщение соседям. false, если рация выключена или запись слишком велика для канала.
+  M.sendRadio = function (m) {
+    if (!M.on) return false;
+    var o = { k: "r", i: m.i, u: m.u, n: m.n, lat: m.lat, lon: m.lon, r: m.r, f: m.f, ts: m.ts, t: m.t || "", a: m.a || "", h: RTTL - 1 };
+    var j = JSON.stringify(o);
+    if (j.length > 31500) return false;
+    mark(m.i);
+    sendRaw(j, null, null);
+    return true;
   };
 
   window.Mesh = M;

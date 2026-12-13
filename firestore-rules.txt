@@ -5,6 +5,30 @@ service cloud.firestore {
     function isAdmin() { return authed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function inPair(id) { return authed() && request.auth.uid in id.split('_'); }
 
+    // ---- вложения в сообщениях: фото, голос, файл (мелкий целиком, крупный кусками), координаты ----
+    function attOk() {
+      let d = request.resource.data;
+      return (!('img' in d) || (d.img is string && d.img.size() <= 800000))
+        && (!('audio' in d) || (d.audio is string && d.audio.size() <= 900000))
+        && (!('loc' in d) || (d.loc is map && d.loc.lat is number && d.loc.lon is number
+            && d.loc.lat >= -90 && d.loc.lat <= 90 && d.loc.lon >= -180 && d.loc.lon <= 180))
+        && (!('file' in d) || (d.file is map
+            && d.file.keys().hasOnly(['k', 'name', 'mime', 'size', 'd', 'n'])
+            && (!('d' in d.file) || (d.file.d is string && d.file.d.size() <= 760000))
+            && (!('n' in d.file) || (d.file.n is int && d.file.n >= 1 && d.file.n <= 8))));
+    }
+    function msgOk(maxText) {
+      let d = request.resource.data;
+      return d.uid == request.auth.uid
+        && d.keys().hasOnly(['uid', 'name', 'text', 'ts', 'img', 'audio', 'file', 'loc'])
+        && d.text is string && d.text.size() <= maxText
+        && attOk();
+    }
+    function chunkOk() {
+      return request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 760000;
+    }
+
     // ---- деньги S.T.A.L.K.o.i.n ----
     function txAfter(id) { return getAfter(/databases/$(database)/documents/transfers/$(id)).data; }
     function walletKeysOk() { return request.resource.data.keys().hasOnly(['balance', 'earned', 'spent', 'lastTx']); }
@@ -12,9 +36,25 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/wallets/$(t.from)).data.balance - t.amount
         == getAfter(/databases/$(database)/documents/wallets/$(t.from)).data.balance;
     }
+    function bankPaid(t) {
+      return get(/databases/$(database)/documents/bank/$(t.from)).data.balance - t.amount
+        == getAfter(/databases/$(database)/documents/bank/$(t.from)).data.balance;
+    }
+    function bankKeysOk() { return request.resource.data.keys().hasOnly(['balance', 'lastTx', 'int', 'intTs']); }
+    function bankDeposit(uid, before) {
+      let t = txAfter(request.resource.data.lastTx);
+      return t.type == 'deposit' && t.from == uid && t.to == uid
+        && request.resource.data.balance == before + t.amount && senderPaid(t);
+    }
+    function bankWithdraw(uid) {
+      let t = txAfter(request.resource.data.lastTx);
+      return t.type == 'withdraw' && t.from == uid
+        && request.resource.data.balance == resource.data.balance - t.amount
+        && request.resource.data.balance >= 0;
+    }
     function walletOut(uid) {
       let t = txAfter(request.resource.data.lastTx);
-      return t.type == 'send' && t.from == uid
+      return (t.type == 'send' || t.type == 'deposit') && t.from == uid
         && request.resource.data.balance == resource.data.balance - t.amount
         && request.resource.data.balance >= 0;
     }
@@ -22,7 +62,7 @@ service cloud.firestore {
       let t = txAfter(request.resource.data.lastTx);
       return t.to == uid && request.auth.uid == t.from
         && request.resource.data.balance == before + t.amount
-        && ((t.type == 'mint' && isAdmin()) || (t.type == 'send' && senderPaid(t)));
+        && ((t.type == 'mint' && isAdmin()) || (t.type == 'send' && senderPaid(t)) || (t.type == 'withdraw' && bankPaid(t)));
     }
 
     match /wallets/{uid} {
@@ -34,6 +74,20 @@ service cloud.firestore {
         (request.auth.uid == uid && walletOut(uid))
         || walletIn(uid, resource.data.balance));
     }
+    match /bank/{uid} {
+      allow read: if authed() && (request.auth.uid == uid || isAdmin());
+      allow create: if authed() && bankKeysOk() && request.auth.uid == uid
+        && request.resource.data.lastTx is string && bankDeposit(uid, 0);
+      allow update: if authed() && bankKeysOk() && (
+        (request.auth.uid == uid && request.resource.data.lastTx is string
+          && (bankDeposit(uid, resource.data.balance) || bankWithdraw(uid)))
+        || (isAdmin() && request.resource.data.balance >= resource.data.balance
+          && request.resource.data.lastTx == resource.data.lastTx));
+    }
+    match /settings/{id} {
+      allow read: if authed();
+      allow write: if isAdmin();
+    }
     match /transfers/{tid} {
       allow read: if authed() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to || isAdmin());
       allow create: if authed()
@@ -43,7 +97,9 @@ service cloud.firestore {
         && request.resource.data.amount <= 1000000000
         && request.resource.data.to is string
         && ((request.resource.data.type == 'send' && request.resource.data.to != request.auth.uid)
-            || (request.resource.data.type == 'mint' && isAdmin()));
+            || (request.resource.data.type == 'mint' && isAdmin())
+            || ((request.resource.data.type == 'deposit' || request.resource.data.type == 'withdraw')
+                && request.resource.data.to == request.auth.uid));
     }
 
     // ---- общие метки и зоны: видят все, создаёт и меняет только администратор ----
@@ -68,10 +124,12 @@ service cloud.firestore {
     }
     match /chats/{room}/messages/{id} {
       allow read: if authed();
-      allow create: if authed()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 300;
+      allow create: if authed() && msgOk(300);
+      match /chunks/{n} {
+        allow read: if authed();
+        allow create: if authed() && chunkOk()
+          && getAfter(/databases/$(database)/documents/chats/$(room)/messages/$(id)).data.uid == request.auth.uid;
+      }
     }
     match /dms/{pair} {
       allow read: if authed() && request.auth.uid in resource.data.members;
@@ -80,11 +138,73 @@ service cloud.firestore {
         && request.resource.data.members == resource.data.members;
       match /messages/{id} {
         allow read: if inPair(pair);
-        allow create: if inPair(pair)
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.text is string
-          && request.resource.data.text.size() <= 300;
+        allow create: if inPair(pair) && msgOk(300);
+        match /chunks/{n} {
+          allow read: if inPair(pair);
+          allow create: if inPair(pair) && chunkOk()
+            && getAfter(/databases/$(database)/documents/dms/$(pair)/messages/$(id)).data.uid == request.auth.uid;
+        }
       }
+    }
+
+    // ---- группы с каналами (как серверы в Discord) ----
+    // Приглашение = код группы (длинный случайный id). Список групп человека лежит у него в users/{uid}/groups.
+    function gMember(gid) { return authed() && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)); }
+    function gOwner(gid) { return authed() && get(/databases/$(database)/documents/groups/$(gid)).data.ownerUid == request.auth.uid; }
+    function gOwnerAfter(gid) { return authed() && getAfter(/databases/$(database)/documents/groups/$(gid)).data.ownerUid == request.auth.uid; }
+    match /groups/{gid} {
+      allow get: if authed();
+      allow list: if false;
+      allow create: if authed()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40;
+      allow update: if authed() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if authed() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if gMember(gid);
+        allow create: if authed() && request.auth.uid == uid
+          && existsAfter(/databases/$(database)/documents/groups/$(gid))
+          && !(uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.get('banned', []));
+        allow delete: if authed() && (request.auth.uid == uid || gOwner(gid));
+      }
+      match /channels/{cid} {
+        allow read: if gMember(gid);
+        allow create: if gOwnerAfter(gid)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30;
+        allow update: if gOwner(gid)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+        allow delete: if gOwner(gid);
+        match /messages/{mid} {
+          allow read: if gMember(gid);
+          allow create: if gMember(gid) && msgOk(1000);
+          match /chunks/{n} {
+            allow read: if gMember(gid);
+            allow create: if gMember(gid) && chunkOk()
+              && getAfter(/databases/$(database)/documents/groups/$(gid)/channels/$(cid)/messages/$(mid)).data.uid == request.auth.uid;
+          }
+        }
+      }
+    }
+
+    // ---- радио-эфир: короткие передачи, которые слышат люди в радиусе ----
+    match /radio/{id} {
+      allow read: if authed();
+      allow create: if authed()
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['i', 'u', 'n', 'lat', 'lon', 'r', 'f', 'ts', 't', 'a', 'exp'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.lat is number && request.resource.data.lon is number
+        && request.resource.data.r is number && request.resource.data.r > 0 && request.resource.data.r <= 100000
+        && request.resource.data.f is number && request.resource.data.f >= 1 && request.resource.data.f <= 999
+        && request.resource.data.ts is number
+        && request.resource.data.t is string && request.resource.data.t.size() <= 200
+        && request.resource.data.a is string && request.resource.data.a.size() <= 45000;
+      allow delete: if authed() && resource.data.u == request.auth.uid;
     }
     match /factions/{fid} {
       allow read: if authed() && (

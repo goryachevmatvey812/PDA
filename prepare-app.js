@@ -9,7 +9,7 @@ const rm = (p) => fs.rmSync(p, { recursive: true, force: true });
 if (phase === "web") {
   rm("www");
   fs.mkdirSync("www/lib", { recursive: true });
-  for (const f of ["index.html", "firebase-config.js", "mesh.js", "manifest.json", "icon-192.png", "icon-512.png"]) {
+  for (const f of ["index.html", "firebase-config.js", "mesh.js", "extras.js", "manifest.json", "icon-192.png", "icon-512.png"]) {
     fs.copyFileSync(f, path.join("www", f));
   }
   for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) {
@@ -63,8 +63,24 @@ if (phase === "web") {
     g = g.replace(/^dependencies\s*\{/m, "dependencies {\n    implementation 'com.google.android.gms:play-services-nearby:19.3.0'");
     fs.writeFileSync(gf, g);
   }
-  // иконка приложения
+  // Значок и канал уведомлений (иначе в строке состояния виден белый квадрат)
   const res = "android/app/src/main/res/";
+  fs.mkdirSync(res + "drawable", { recursive: true });
+  fs.writeFileSync(res + "drawable/ic_stat_pda.xml",
+    '<?xml version="1.0" encoding="utf-8"?>\n' +
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n' +
+    '  <path android:fillColor="#FFFFFFFF" android:pathData="M20,2H4C2.9,2 2,2.9 2,4v18l4,-4h14c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2z"/>\n</vector>\n');
+  fs.mkdirSync(res + "values", { recursive: true });
+  fs.writeFileSync(res + "values/pda_colors.xml", '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="pda_accent">#C4A032</color>\n</resources>\n');
+  let mf2 = fs.readFileSync(mf, "utf8");
+  if (!mf2.includes("default_notification_icon")) {
+    mf2 = mf2.replace("</application>",
+      '    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_pda" />\n' +
+      '    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/pda_accent" />\n' +
+      '    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="pda" />\n  </application>');
+    fs.writeFileSync(mf, mf2);
+  }
+  // иконка приложения
   rm(res + "mipmap-anydpi-v26");
   for (const d of fs.readdirSync(res).filter((x) => x.startsWith("mipmap-"))) {
     for (const n of ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]) {

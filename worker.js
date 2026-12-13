@@ -101,7 +101,7 @@ async function getDoc(env, tok, path) {
   return fromFields((await r.json()).fields || {});
 }
 async function listIds(env, tok, path) {
-  const r = await fetch(FS(env.PROJECT_ID) + "/" + path + "?pageSize=300&mask.fieldPaths=__name__", { headers: { Authorization: "Bearer " + tok } });
+  const r = await fetch(FS(env.PROJECT_ID) + "/" + path + "?pageSize=300", { headers: { Authorization: "Bearer " + tok } });
   if (!r.ok) return [];
   const d = await r.json();
   return (d.documents || []).map((x) => x.name.split("/").pop());
