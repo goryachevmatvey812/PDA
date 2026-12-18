@@ -3,5 +3,9 @@
   "appName": "PDA-Contact",
   "webDir": "www",
   "server": { "androidScheme": "https" },
-  "android": { "useLegacyBridge": true }
+  "android": { "useLegacyBridge": true },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_pda", "iconColor": "#C4A032" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
 }

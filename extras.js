@@ -269,7 +269,7 @@
     }
     var l = m.loc;
     if (l && typeof l.lat === "number" && typeof l.lon === "number") {
-      h += '<button class="btn" type="button" data-loc="' + i + '">На карте: ' + esc(l.label || "координаты") + ' (' + l.lat.toFixed(4) + ", " + l.lon.toFixed(4) + ')</button>' +
+      h += '<button class="btn" type="button" data-loc="' + i + '">На карте: ' + esc(l.label || "координаты") + ' (' + (window.PG ? PG.fmt(l) : l.lat.toFixed(4) + ", " + l.lon.toFixed(4)) + ')</button>' +
         '<button class="btn" type="button" data-locsave="' + i + '">Сохранить себе как метку</button>';
     }
     return h;
@@ -449,7 +449,9 @@
   function pttDown() {
     ptt.held = true;
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Запись звука не поддерживается"); return; }
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (st) {
+    var gum = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .catch(function (e) { if (e && (e.name === "OverconstrainedError" || e.name === "NotReadableError")) return navigator.mediaDevices.getUserMedia({ audio: true }); throw e; });
+    gum.then(function (st) {
       if (!ptt.held) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       var ch = [], mr = new MediaRecorder(st, { audioBitsPerSecond: 16000 }), btn = $("ptt");
       ptt.mr = mr; ptt.t0 = Date.now();
@@ -467,7 +469,7 @@
       mr.start();
       if (btn) btn.classList.add("rec");
       ptt.t = setTimeout(pttUp, 10000);
-    }).catch(function () { toast("Нет доступа к микрофону"); });
+    }).catch(function (e) { ptt.held = false; toast("Нет доступа к микрофону" + (e && e.name ? " (" + e.name + ")" : "")); });
   }
   function pttUp() {
     ptt.held = false;

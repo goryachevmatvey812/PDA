@@ -311,7 +311,7 @@ header strong{flex:1 1 auto;min-width:0;background:#3a3d50;color:#aeb3c8;font:50
 .tabsbar button.on{background:#262b42;color:#fff}
 .hr2{display:flex;gap:6px;align-items:center;flex:none}
 .hr2 .clk{border:0;padding:0 4px;font:11px var(--mono);color:#aab0c0;white-space:nowrap}
-.sub{display:grid!important;grid-template-columns:repeat(6,1fr);gap:3px;border:0;margin:0 0 8px}
+.sub{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:3px;border:0;margin:0 0 8px}
 .sub button{background:#4a5472;color:#c9d0e6;padding:7px 4px;font-size:13px}
 .sub button.on{background:#262b42;color:#fff;box-shadow:none}
 #root{max-width:none}
@@ -376,13 +376,22 @@ body.typing header,body.typing .bz-r{display:none}
 select{background:var(--bg);border:1px solid var(--line);padding:11px;color:var(--text);font-size:15px;width:100%}
 #ptt{width:100%;padding:24px 10px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}
 #ptt.rec{background:#7a1f1f;border-color:#d6453d}
+#pgbox{position:absolute;left:8px;bottom:10px;z-index:1000;background:rgba(21,23,26,.88);border:1px solid var(--line);padding:5px 8px;font:12px var(--mono);line-height:1.45;max-width:46%;cursor:pointer}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="mesh.js"></script>
+<script src="pg.js"></script>
+<script src="offlinemap.js"></script>
+<script src="lock.js"></script>
+<script src="rep.js"></script>
+<script src="tube.js"></script>
+<script src="music.js"></script>
 <script src="extras.js"></script>
 </head>
 <body>
@@ -419,19 +428,23 @@ select{background:var(--bg);border:1px solid var(--line);padding:11px;color:var(
           </div>
           <div class="trow" id="colrow"></div>
         </div>
+        <div id="pgbox" title="Координатная сетка"></div>
         <div id="fabs">
           <button class="btn" id="bLoc" type="button">Моё место</button>
           <button class="btn" id="bShare" type="button">Видимость: выкл</button>
           <button class="btn" id="bLayer" type="button">Спутник</button>
+          <button class="btn" id="bGrid" type="button">Сетка: вкл</button>
           <button class="btn" id="bPub" type="button" hidden>Для всех: выкл</button>
+          <button class="btn" id="bTube" type="button" style="background:#d6453d;border-color:#d6453d;color:#fff">▶ S.T.A.L.K.tube</button>
+          <button class="btn" id="bMusic" type="button" style="background:#3fae5a;border-color:#3fae5a;color:#08140b">♪ S.T.A.L.K.music</button>
           <button class="btn" id="bApp" type="button">Скачать приложение</button>
         </div>
       </div>
     </section>
 
     <section class="scr" id="s-info">
-      <div class="sub"><button type="button" data-p="prof" class="on">Данные</button><button type="button" data-p="fac">Группировка</button><button type="button" data-p="tac">Тактика</button><button type="button" data-p="bank">Банк</button><button type="button" data-p="notes">Журнал</button><button type="button" data-p="games">Игры</button></div>
-      <div id="i-prof"></div><div id="i-fac" hidden></div><div id="i-tac" hidden></div><div id="i-bank" hidden></div><div id="i-games" hidden></div><div id="i-notes" hidden></div>
+      <div class="sub"><button type="button" data-p="prof" class="on">Данные</button><button type="button" data-p="fac">Группировка</button><button type="button" data-p="rep">Репутация</button><button type="button" data-p="tac">Тактика</button><button type="button" data-p="bank">Банк</button><button type="button" data-p="notes">Журнал</button><button type="button" data-p="games">Игры</button></div>
+      <div id="i-prof"></div><div id="i-fac" hidden></div><div id="i-rep" hidden></div><div id="i-tac" hidden></div><div id="i-bank" hidden></div><div id="i-games" hidden></div><div id="i-notes" hidden></div>
     </section>
 
     <section class="scr" id="s-chats">
@@ -576,7 +589,7 @@ function onUser(u){
   });
 }
 function teardown(){
-  if(facUnsub){facUnsub();facUnsub=null}if(admUnsub){admUnsub();admUnsub=null}if(peopleUnsub){peopleUnsub();peopleUnsub=null}fpeople={};
+  if(facUnsub){facUnsub();facUnsub=null}if(admUnsub){admUnsub();admUnsub=null}if(peopleUnsub){peopleUnsub();peopleUnsub=null}if(window.REP)REP.unwatch();fpeople={};
   roomUnsubs.forEach(function(f){f()});roomUnsubs=[];seenNear={};nearSeeded=false;
   subs.forEach(function(f){try{f()}catch(e){}});subs=[];
   if(othersUnsub){othersUnsub();othersUnsub=null}
@@ -585,17 +598,17 @@ function teardown(){
   sharing=false;others={};
   if(map){Object.keys(pinObjs).forEach(function(k){map.removeLayer(pinObjs[k])});Object.keys(oMarkers).forEach(function(k){map.removeLayer(oMarkers[k])});if(meMarker){map.removeLayer(meMarker);meMarker=null}}
   Object.keys(pubObjs).forEach(function(k){try{map.removeLayer(pubObjs[k])}catch(e){}});pubObjs={};pubData={};
-  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();if(window.Mesh){Mesh.ui=null;Mesh.onIncoming=null;Mesh.onRadio=null;Mesh.stop(true)}if(window.XT)XT.leave();
+  pinObjs={};pinData={};oMarkers={};marks={};pos=null;if(window.gameActive)stopGame();closeChat();closeSheet();if(window.Mesh){Mesh.ui=null;Mesh.onIncoming=null;Mesh.onRadio=null;Mesh.stop(true)}if(window.XT)XT.leave();if(window.PG)PG.leave();
 }
 function enter(){
   $("auth").hidden=true;$("app").hidden=false;net();
-  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();meshEnter();if(window.XT)XT.enter();
-  if(prof.share)startShare();
-  if(NATIVE){if(!ls("zt_pushasked")){ls("zt_pushasked",1);setTimeout(function(){pushInit(true)},1200)}else if(ns.sys)pushInit(false)}
-  flushPush();
+  initMap();subscribeAll();roomWatch();watchFaction();adminWatch();tab("s-map");renderProfile();renderRooms();meshEnter();if(window.XT)XT.enter();if(window.PG)PG.enter();
+  watchOthers();
+  if(prof.share!==false){startShare();if(!ls("zt_vis_info")){ls("zt_vis_info",1);setTimeout(function(){toast("Ваше место видно другим сталкерам. Отключить: Карта, Видимость.")},2500)}}
+  if(NATIVE){if(!ls("zt_pushasked"))setTimeout(askPush,15000);else if(ns.sys)pushInit(false)}
+  setTimeout(function(){resendPending();flushPush()},4000);
   if(isAdmin)setTimeout(function(){accrue(false)},4000);
   presence();
-  setTimeout(function(){if(user&&!sharing&&!ls("zt_asked")){ls("zt_asked",1);$("bShare").click()}},1500);
 }
 function subscribeAll(){
   var u=db.collection("users").doc(user.uid);
@@ -669,7 +682,7 @@ function recToggle(btn,cb){
       var fr=new FileReader();fr.onload=function(){if(fr.result.length>900000){toast("Запись слишком длинная.");return}cb(fr.result)};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
     mr.start();btn.classList.add("rec");toast("Идёт запись, до 60 секунд. Нажмите ещё раз, чтобы закончить.");
     setTimeout(function(){if(rec===mr)mr.stop()},60000);
-  }).catch(function(){toast("Нет доступа к микрофону.")});
+  }).catch(function(e){toast("Нет доступа к микрофону"+(e&&e.name?" ("+e.name+")":""))});
 }
 
 /* ---------- карта ---------- */
@@ -677,11 +690,12 @@ var map=null,tool="cursor",color=COL.yellow,pinObjs={},pinData={},pendingSel=nul
 var PAL=["#e6c229","#3fae5a","#d6453d","#3b82f6","#ffffff","#c084fc"];
 function initMap(){
   if(map){setTimeout(function(){map.invalidateSize()},50);return}
-  map=L.map("map",{zoomControl:false,worldCopyJump:true}).setView([25,20],2);
+  map=L.map("map",{zoomControl:false,worldCopyJump:true,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:100,inertia:true,markerZoomAnimation:true,fadeAnimation:true}).setView([25,20],2);
   map.attributionControl.setPrefix(false);
-  osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
-  sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar, Earthstar Geographics"});
-  osm.addTo(map);L.control.zoom({position:"topright"}).addTo(map);
+  osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap",keepBuffer:6,updateWhenIdle:false,updateWhenZooming:false});
+  sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri, Maxar, Earthstar Geographics",keepBuffer:6,updateWhenIdle:false,updateWhenZooming:false});
+  if(window.OMap&&OMap.possible()){OMap.setup(map,osm,sat).then(function(ok){if(!ok&&!map.hasLayer(osm)&&!satOn)osm.addTo(map)})}else osm.addTo(map);
+  L.control.zoom({position:"topright"}).addTo(map);
   map.on("click",onMapClick);
   $("colrow").innerHTML=PAL.map(function(c){return '<button type="button" class="sw'+(c===color?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Цвет"></button>'}).join("")+'<input type="color" id="cc" value="'+color+'" aria-label="Свой цвет">';
   Array.prototype.forEach.call($("colrow").querySelectorAll(".sw"),function(b){b.onclick=function(){setColor(b.getAttribute("data-c"))}});
@@ -689,7 +703,7 @@ function initMap(){
   Array.prototype.forEach.call($("toolrow").querySelectorAll("button"),function(b){b.onclick=function(){tool=b.getAttribute("data-t");Array.prototype.forEach.call($("toolrow").querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)})}});
 }
 function setColor(c){color=c;Array.prototype.forEach.call($("colrow").querySelectorAll(".sw"),function(b){b.classList.toggle("on",b.getAttribute("data-c")===c)})}
-$("bLayer").onclick=function(){satOn=!satOn;if(satOn){map.removeLayer(osm);sat.addTo(map)}else{map.removeLayer(sat);osm.addTo(map)}$("bLayer").textContent=satOn?"Схема":"Спутник"};
+$("bLayer").onclick=function(){satOn=!satOn;if(window.OMap&&OMap.ready)OMap.refresh();else if(satOn){map.removeLayer(osm);sat.addTo(map)}else{map.removeLayer(sat);osm.addTo(map)}$("bLayer").textContent=satOn?"Схема":"Спутник"};
 function svgIcon(t,c,pub){
   var s='stroke="'+c+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   var m={check:'<path d="M7 12.5l3.5 3.5L17.5 8" '+s+'/>',flag:'<path d="M8 20V5M8 5h9l-2.5 3.5L17 12H8" '+s+'/>',aim:'<circle cx="12" cy="12" r="5" '+s+'/><path d="M12 2v6M12 16v6M2 12h6M16 12h6" '+s+'/>',cross:'<path d="M7 7l10 10M17 7L7 17" '+s+'/>'};
@@ -756,14 +770,32 @@ function selectPin(id){
   });
 }
 function meIcon(){return L.divIcon({className:"pin",html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#c4a032" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="9" r="3.2" fill="#15171a"/><path d="M5.8 19c.6-3.6 3.2-5.2 6.2-5.2s5.6 1.6 6.2 5.2" fill="#15171a"/></svg>',iconSize:[28,28],iconAnchor:[14,14]})}
+function glide(m,ll,ms){
+  var a=m.getLatLng(),b=L.latLng(ll[0],ll[1]);
+  if(!a||a.distanceTo(b)<.5)return;
+  if(m._ga){cancelAnimationFrame(m._ga);m._ga=0}
+  if(a.distanceTo(b)>20000||document.hidden){m.setLatLng(b);return}
+  var t0=performance.now();ms=ms||900;
+  (function step(t){
+    var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    m.setLatLng([a.lat+(b.lat-a.lat)*e,a.lng+(b.lng-a.lng)*e]);
+    m._ga=k<1?requestAnimationFrame(step):0;
+  })(t0);
+}
 function onPos(p){
-  var first=!pos;
-  pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
+  var np={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||50,t:Date.now()},first=!pos;
+  if(pos){
+    var dd=dist(pos,np),dt=np.t-pos.t;
+    if(np.acc>250&&dt<45000)return;
+    if(dd<Math.min(8,np.acc*.4)&&dt<20000){pos.t=np.t;if(np.acc<pos.acc)pos.acc=np.acc;return}
+    if(dd<60&&dt<20000){np.lat=pos.lat+(np.lat-pos.lat)*.65;np.lon=pos.lon+(np.lon-pos.lon)*.65}
+  }
+  pos=np;
   var ll=[pos.lat,pos.lon];
-  if(!meMarker){meMarker=L.marker(ll,{icon:reticle("#e29b1c","#ffffff"),zIndexOffset:1000}).addTo(map)}else meMarker.setLatLng(ll);
-  if(first)map.setView(ll,15);
+  if(!meMarker){meMarker=L.marker(ll,{icon:reticle("#e29b1c","#ffffff"),zIndexOffset:1000}).addTo(map)}else glide(meMarker,ll,700);
+  if(first){map.setView(ll,15,{animate:true});askPush()}
   if(sharing){var mvd=lastPushPos?dist(lastPushPos,pos):1e9,el=Date.now()-lastPush;if(el>30000||(mvd>20&&el>6000))pushLoc()}
-  renderNearby();
+  if(window.PG)PG.hud();renderNearby();
 }
 var pushQ=ls("zt_pushq")||[],pushBusy=false;
 function callPush(b){
@@ -773,15 +805,18 @@ function callPush(b){
 }
 function flushPush(){
   if(pushBusy||!pushQ.length||!user||!window.PUSH_URL||!navigator.onLine)return;
-  var b=pushQ[0];
-  if(b.quid!==user.uid||Date.now()-b.qts>1800000){pushQ.shift();ls("zt_pushq",pushQ);return flushPush()}
+  var b=null,now=Date.now();
+  for(var qi=0;qi<pushQ.length;qi++){if(!pushQ[qi].nt||pushQ[qi].nt<=now){b=pushQ[qi];break}}
+  if(!b)return;
+  if(b.quid!==user.uid||now-b.qts>1800000){pushQ.splice(pushQ.indexOf(b),1);ls("zt_pushq",pushQ);return flushPush()}
   pushBusy=true;
   user.getIdToken().then(function(t){
     return fetch(window.PUSH_URL.replace(/\/$/,"")+"/push",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b)});
   }).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {s:r.status,d:d||{}}})}).then(function(x){
     pushBusy=false;
     if(x.s===200&&x.d.next){b.skip=x.d.next;ls("zt_pushq",pushQ);flushPush();return}
-    if(x.s===200||(x.s>=400&&x.s<500&&x.s!==401&&x.s!==429)){pushQ.shift();ls("zt_pushq",pushQ);flushPush()}
+    if(x.s===404&&(b.try=(b.try||0)+1)<=40){b.nt=Date.now()+4000;ls("zt_pushq",pushQ);setTimeout(flushPush,4200);return}
+    if(x.s===200||(x.s>=400&&x.s<500&&x.s!==401&&x.s!==429)){pushQ.splice(pushQ.indexOf(b),1);ls("zt_pushq",pushQ);flushPush()}
   }).catch(function(){pushBusy=false});
 }
 setInterval(flushPush,20000);window.addEventListener("online",flushPush);
@@ -796,6 +831,15 @@ function testPush(){
     else toast("Отправлено. Закройте приложение: уведомление придёт через несколько секунд");
   }).catch(function(){toast("Не удалось связаться с сервером уведомлений")});
 }
+function askPush(){
+  if(!NATIVE||!PUSH||ls("zt_pushasked"))return;
+  ls("zt_pushasked",1);pushInit(true);
+}
+function resendPending(){
+  var pend=ls("zt_pushpend")||[];if(!pend.length||!user)return;
+  ls("zt_pushpend",[]);
+  pend.forEach(function(x){if(x.quid===user.uid&&Date.now()-x.qts<1800000)callPush(Object.assign({},x))});
+}
 function pushInit(ask){
   if(!PUSH||!user||!window.PUSH_URL)return;
   if(!pushReady){
@@ -804,7 +848,7 @@ function pushInit(ask){
     PUSH.addListener("registrationError",function(){toast("Не удалось подключить push-уведомления")});
     PUSH.addListener("pushNotificationActionPerformed",function(a){
       var d=(a.notification&&a.notification.data)||{};
-      if(d.type==="dm")go({t:"dm",id:d.pair,o:d.from,n:d.name});else if(d.type==="group")go({t:"gch",gid:d.gid,cid:d.cid,n:d.name});else if(d.type==="money")go({t:"prof"});else if(d.type==="task")go({t:"tac"});
+      if(d.type==="dm")go({t:"dm",id:d.pair,o:d.from,n:d.name});else if(d.type==="group")go({t:"gch",gid:d.gid,cid:d.cid,n:d.name});else if(d.type==="money")go({t:"prof"});else if(d.type==="task")go({t:"tac"});else if(d.type==="tube")go({t:"tube",kind:d.kind,id:d.id});
     });
     PUSH.addListener("pushNotificationReceived",function(n){
       var d=n.data||{};
@@ -850,7 +894,7 @@ function pushBg(){
   bgToken().then(function(tok){
     var f={lat:{doubleValue:pos.lat},lon:{doubleValue:pos.lon},acc:{doubleValue:pos.acc||0},t:{integerValue:String(Date.now())},name:{stringValue:prof.callsign||""},fid:prof.factionName?{stringValue:prof.factionName}:{nullValue:null}};
     return httpReq({url:"https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/locations/"+user.uid,method:"PATCH",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},data:{fields:f}});
-  }).catch(function(){});
+  }).catch(function(){lastPush=0});
 }
 setInterval(function(){if(NATIVE&&sharing&&appActive)refreshTok()},1500000);
 function startWatch(){
@@ -862,28 +906,42 @@ function startWatch(){
 $("bLoc").onclick=function(){if(watchId==null&&bgId==null)startWatch();else if(pos)map.setView([pos.lat,pos.lon],Math.max(map.getZoom(),15))};
 function pushLoc(){
   if(!sharing||!pos)return;if(NATIVE&&!appActive){pushBg();return}lastPush=Date.now();lastPushPos={lat:pos.lat,lon:pos.lon};
-  db.collection("locations").doc(user.uid).set({lat:pos.lat,lon:pos.lon,acc:pos.acc,t:Date.now(),name:prof.callsign,fid:prof.factionName||null}).catch(function(){});
+  db.collection("locations").doc(user.uid).set({lat:pos.lat,lon:pos.lon,acc:pos.acc,t:Date.now(),name:prof.callsign,fid:prof.factionName||null}).catch(function(){lastPush=0});
+}
+// пульс: даже если стоите на месте, «последнее появление» обновляется раз в минуту
+setInterval(function(){if(sharing&&pos&&user&&Date.now()-lastPush>55000)pushLoc()},20000);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible"||!user)return;
+  appActive=true;
+  if(sharing){if(watchId==null&&bgId==null)startWatch();if(pos)pushLoc()}
+  watchOthers();flushPush();
+});
+var othersRetry=0;
+function watchOthers(){
+  if(othersUnsub||!user||!db)return;
+  othersUnsub=db.collection("locations").onSnapshot(function(s){
+    othersRetry=0;
+    s.docChanges().forEach(function(ch){var id=ch.doc.id;if(id===user.uid)return;if(ch.type==="removed")delete others[id];else others[id]=ch.doc.data()});
+    renderOthers();renderNearby();
+  },function(){
+    if(othersUnsub){try{othersUnsub()}catch(e){}othersUnsub=null}
+    othersRetry=Math.min(othersRetry+1,6);
+    setTimeout(function(){if(user)watchOthers()},3000*othersRetry);
+  });
 }
 function startShare(){
   sharing=true;prof.share=true;saveProf();$("bShare").textContent="Видимость: вкл";
   db.collection("users").doc(user.uid).set({share:true},{merge:true});
-  if(NATIVE&&LN&&LN.requestPermissions){try{LN.requestPermissions()}catch(e){}}
-  refreshTok();startWatch();pushLoc();
-  if(!othersUnsub)othersUnsub=db.collection("locations").where("t",">",Date.now()-21600000).onSnapshot(function(s){
-    s.docChanges().forEach(function(ch){var id=ch.doc.id;if(id===user.uid)return;if(ch.type==="removed")delete others[id];else others[id]=ch.doc.data()});
-    renderOthers();renderNearby();
-  },function(){});
+  refreshTok();startWatch();pushLoc();watchOthers();
 }
 function stopShare(){
   sharing=false;prof.share=false;saveProf();if(NATIVE&&BG&&bgId!=null)nativeWatch(false);$("bShare").textContent="Видимость: выкл";
   db.collection("users").doc(user.uid).set({share:false},{merge:true});
   db.collection("locations").doc(user.uid).delete().catch(function(){});
-  if(othersUnsub){othersUnsub();othersUnsub=null}
-  others={};trails={};renderOthers();renderNearby();
 }
 $("bShare").onclick=function(){
   if(sharing){stopShare();if($("i-prof"))renderProfile();return}
-  sheet('<h2>Показывать меня другим?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока включена видимость'+(NATIVE?', в том числе когда приложение свёрнуто или экран выключен (в шторке будет постоянное уведомление).':' и приложение открыто.')+' Вы тоже увидите их. Отключить можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
+  sheet('<h2>Показывать меня на карте?</h2><p>Ваша позиция будет видна другим зарегистрированным пользователям, пока включена видимость'+(NATIVE?', в том числе когда приложение свёрнуто или экран выключен (в шторке будет постоянное уведомление).':' и приложение открыто.')+' Если выключить, ваша точка пропадёт с карты у всех. Включить снова можно в любой момент.</p><div class="gap"><button class="btn pri" id="shOn" type="button">Включить</button><button class="btn" id="shNo" type="button">Отмена</button></div>',function(){
     $("shOn").onclick=function(){startShare();closeSheet();if($("i-prof"))renderProfile()};$("shNo").onclick=closeSheet});
 };
 var NEAR_M=10000,CUR="S.T.A.L.K.o.i.n",wallet={balance:0,earned:0,spent:0};
@@ -893,8 +951,8 @@ function lvLabel(v){return v<=-8?"заклятый враг":v<=-4?"враг":v<
 function lvCol(v){return v<0?COL.red:(v>0?COL.blue:COL.yellow)}
 function mv(x){return typeof x.v==="number"?x.v:({green:7,yellow:0,red:-7}[x.c]||0)}
 function relV(r){return typeof r.v==="number"?r.v:({"союз":8,"нейтралитет":0,"война":-8}[r.t]||0)}
-function relLevel(id){return marks[id]!=null?marks[id]:(fpeople[id]?fpeople[id].v:0)}
-function relCols(id){var m=marks[id],f=fpeople[id]?fpeople[id].v:null;return {fill:m!=null?lvCol(m):(f!=null?lvCol(f):COL.yellow),ring:f!=null?lvCol(f):"rgba(255,255,255,.6)"}}
+function relLevel(id){return marks[id]!=null?marks[id]:(fpeople[id]?fpeople[id].v:(window.REP?REP.auto(id):0))}
+function relCols(id){var m=marks[id],f=fpeople[id]?fpeople[id].v:null;return {fill:m!=null?lvCol(m):(f!=null?lvCol(f):(window.REP&&REP.auto(id)?lvCol(REP.auto(id)):COL.yellow)),ring:f!=null?lvCol(f):"rgba(255,255,255,.6)"}}
 function rsHTML(id,v){var h="";for(var i=-10;i<=10;i++)h+='<i data-i="'+i+'"></i>';return '<div class="rs" id="'+id+'" data-v="'+v+'">'+h+'</div>'}
 function rsPaint(el,v){Array.prototype.forEach.call(el.children,function(c){var i=+c.getAttribute("data-i");c.className=i===0?(v===0?"y":"z"):(i<0?(v<0&&i>=v?"r":""):(v>0&&i<=v?"b":""))});el.setAttribute("data-v",v)}
 function rsBind(id,onSet,onLive){
@@ -910,18 +968,19 @@ function rsBind(id,onSet,onLive){
 function contactRow(attrs,name,dot,fields,photo){
   return '<button type="button" class="ct" '+attrs+'><div><div class="n"><i class="dotg" style="background:'+dot+'"></i>'+esc(name)+'</div>'+fields.map(function(f){return '<div class="f"><span>'+f[0]+'</span><b>'+esc(f[1])+'</b></div>'}).join("")+'</div>'+(photo?'<img class="ph" src="'+photo+'" alt="">':'<div class="ph">'+esc((name||"?").charAt(0).toUpperCase())+'</div>')+'</button>';
 }
-function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
-function activeOthers(age){var out=[],now=Date.now();age=age||21600000;Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-age)out.push(Object.assign({id:id},o))});return out}
+function dist(a,b){if(window.PG)return PG.dist(a,b);var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function activeOthers(age){var out=[],now=Date.now();age=age||1e13;Object.keys(others).forEach(function(id){var o=others[id];if(o.t>now-age)out.push(Object.assign({id:id},o))});return out}
 var trails={},trailLines={},myTrail=[],myLine=null,lastPushPos=null;
 function renderOthers(){
   if(!map)return;
   var act=activeOthers(),seen={},now=Date.now();
   act.forEach(function(o){
-    seen[o.id]=1;var rc=relCols(o.id),ll=[o.lat,o.lon],old=now-o.t>120000;
+    seen[o.id]=1;var rc=relCols(o.id),ll=[o.lat,o.lon],age=now-o.t;
     var ic=reticle(rc.fill,rc.ring==="rgba(255,255,255,.6)"?rc.fill:rc.ring);
-    if(oMarkers[o.id]){oMarkers[o.id].setLatLng(ll);oMarkers[o.id].setIcon(ic)}
-    else{var m=L.marker(ll,{icon:ic,bubblingMouseEvents:false}).addTo(map);m.on("click",function(){userSheet(o.id)});oMarkers[o.id]=m}
-    oMarkers[o.id].setOpacity(old?.45:1);
+    var tip=esc(o.name||"?")+" · "+(age<120000?"в сети":ago(o.t));
+    if(oMarkers[o.id]){glide(oMarkers[o.id],ll,900);oMarkers[o.id].setIcon(ic);oMarkers[o.id].setTooltipContent(tip)}
+    else{var m=L.marker(ll,{icon:ic,bubblingMouseEvents:false}).addTo(map);m.bindTooltip(tip);m.on("click",function(){userSheet(o.id)});oMarkers[o.id]=m}
+    oMarkers[o.id].setOpacity(age<600000?1:age<7200000?.8:age<86400000?.6:.4);
   });
   Object.keys(oMarkers).forEach(function(id){if(!seen[id]){map.removeLayer(oMarkers[id]);delete oMarkers[id]}});
 }
@@ -930,14 +989,15 @@ function nearList(){return pos?activeOthers(600000).map(function(o){o.d=dist(pos
 function renderNearby(){
   var l=nearList(),b=$("nbadge");nearCheck(l);b.hidden=!l.length;b.textContent=l.length;$("n-chats").classList.toggle("hot",l.length>0);
   if(!$("nearby"))return;
-  if(!sharing){$("nearby").className="dim";$("nearby").textContent="Включите видимость на карте, чтобы видеть других.";return}
+  if(!pos){$("nearby").className="dim";$("nearby").textContent="Определяем ваше место…";return}
   if(!l.length){$("nearby").className="dim";$("nearby").textContent="Рядом никого нет.";return}
   $("nearby").className="";
-  $("nearby").innerHTML=l.map(function(o){return contactRow('data-u="'+o.id+'"',o.name,lvCol(relLevel(o.id)),[["группа",o.fid||"—"],["отношение",lvLabel(relLevel(o.id))],["расстояние","≈ "+fmtD(o.d)]])}).join("");
+  $("nearby").innerHTML=l.map(function(o){return contactRow('data-u="'+o.id+'"',o.name,lvCol(relLevel(o.id)),[["группа",o.fid||"—"],["отношение",lvLabel(relLevel(o.id))],["расстояние","≈ "+fmtD(o.d)+(window.PG&&pos?" "+PG.dir(PG.bearing(pos,o)):"")]])}).join("");
   Array.prototype.forEach.call($("nearby").querySelectorAll(".ct"),function(b){b.onclick=function(){userSheet(b.getAttribute("data-u"))}});
 }
 function setFacPerson(uid,name,v){
   if(!prof.factionId)return;
+  if(window.REP){REP.vote(uid,name,v);return}
   var d={v:v,name:name||"?",by:user.uid,byName:prof.callsign,ts:Date.now()};
   fpeople[uid]=d;renderOthers();renderNearby();
   db.collection("factions").doc(prof.factionId).collection("people").doc(uid).set(d).catch(function(){toast("Не удалось сохранить (нужна связь).")});
@@ -946,16 +1006,17 @@ function setMyMark(uid,v){marks[uid]=v;renderOthers();renderNearby();db.collecti
 function userSheet(uid){
   var o=others[uid]||{},name=o.name||"Пользователь",d=pos&&o.lat?Math.round(dist(pos,o)):null;
   db.collection("profiles").doc(uid).get().then(function(s){return s.exists?s.data():{}}).catch(function(){return {}}).then(function(p){
-    var nm=p.callsign||name,hasF=!!prof.factionId,me=marks[uid]!=null?marks[uid]:0,fv=fpeople[uid]?fpeople[uid].v:0;
+    var nm=p.callsign||name,hasF=!!prof.factionId,me=marks[uid]!=null?marks[uid]:0,fv=fpeople[uid]?(fpeople[uid].mine!=null?fpeople[uid].mine:fpeople[uid].v):0;
     function row(id,lid,v,cap){return '<div class="rsh">'+cap+'</div>'+rsHTML(id,v)+'<div class="rsl"><span>враг</span><b id="'+lid+'"></b><span>друг</span></div>'}
     sheet('<h2>'+esc(nm)+'</h2><div class="hr">'+avatar(p.photo,nm)+'<div>'+(p.factionName?'<span class="tag">'+esc(p.factionName)+'</span><br>':'')+(d!=null?'<span class="dim">≈ '+(d>=1000?(d/1000).toFixed(1)+" км":d+" м")+' от вас</span>':'')+(o.t?'<br><span class="dim">Обновлено: '+ago(o.t)+'</span>':'')+'</div></div>'+
-      (hasF?row("rsF","rfl",fv,"Отношение группировки «"+esc(prof.factionName)+"» (видят её участники)"):'')+
+      (hasF?row("rsF","rfl",fv,"Моя оценка в группировке «"+esc(prof.factionName)+"» (итог — среднее по участникам, голос главы ×3)"):'')+
       row("rsM","rml",me,"Моё личное отношение")+
-      '<div class="rsh">Перевести '+CUR+'</div><div class="gap" style="flex-wrap:nowrap"><input id="uam" type="number" min="1" inputmode="numeric" placeholder="Сумма"><button class="btn" id="usend" type="button">Перевести</button></div>'+
+      '<div id="repx"></div><div class="rsh">Перевести '+CUR+'</div><div class="gap" style="flex-wrap:nowrap"><input id="uam" type="number" min="1" inputmode="numeric" placeholder="Сумма"><button class="btn" id="usend" type="button">Перевести</button></div>'+
       '<button class="btn pri" id="uw" type="button" style="width:100%;margin-top:8px">Написать</button>',function(){
         function lab(id){return function(v){$(id).textContent=(v>0?"+":"")+v+" · "+lvLabel(v)}}
         var lm=lab("rml");lm(me);rsBind("rsM",function(v){setMyMark(uid,v)},lm);
         if(hasF){var lf=lab("rfl");lf(fv);rsBind("rsF",function(v){setFacPerson(uid,nm,v)},lf)}
+        if(window.REP)REP.sheetExtra(uid,p,nm,$("repx"));
         $("uw").onclick=function(){closeSheet();tab("s-chats");openDM(uid,nm)};
         $("usend").onclick=function(){sendMoney(uid,nm,$("uam").value,function(){closeSheet()})};
       });
@@ -963,6 +1024,8 @@ function userSheet(uid){
 }
 function avatar(photo,name){return photo?'<img class="av" src="'+photo+'" alt="">':'<div class="av">'+esc((name||"?").charAt(0).toUpperCase())+'</div>'}
 var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+$("bTube").onclick=function(){if(window.Music)Music.close();if(window.Tube)Tube.open()};
+$("bMusic").onclick=function(){if(window.Tube)Tube.close();if(window.Music)Music.open()};
 $("bApp").onclick=function(){
   sheet('<h2>Скачать приложение</h2><p class="dim" style="font-size:13px">Приложение для Android ставится отдельным файлом и работает без браузера. Аккаунт и данные общие с сайтом.</p><div class="gap"><a class="btn pri" id="apk" href="'+APK_URL+'" style="text-decoration:none;display:inline-block">Скачать для Android (APK)</a><button class="btn" id="pwa" type="button">Установить как сайт</button></div><div id="apkm" class="dim" style="font-size:13px">После скачивания откройте файл и разрешите установку из этого источника.</div>',function(){
     $("pwa").onclick=function(){if(dp){dp.prompt();dp=null}else $("apkm").textContent="Откройте меню браузера и выберите «Установить приложение» или «На экран Домой»."};
@@ -971,13 +1034,13 @@ $("bApp").onclick=function(){
 
 /* ---------- информация ---------- */
 var PATHN={"s-map":"Карта","s-info":"Информация","s-chats":"Общие"},curTab="s-map";
-function setPath(){var n=curTab==="s-info"?({prof:"Данные",fac:"Группировка",tac:"Тактика",bank:"Банк",notes:"Журнал",games:"Игры"}[infoPane]||"Данные"):PATHN[curTab];$("hn").textContent=(prof.callsign||"")+"\\"+n}
+function setPath(){var n=curTab==="s-info"?({prof:"Данные",fac:"Группировка",rep:"Репутация",tac:"Тактика",bank:"Банк",notes:"Журнал",games:"Игры"}[infoPane]||"Данные"):PATHN[curTab];$("hn").textContent=(prof.callsign||"")+"\\"+n}
 var infoPane="prof",notes=[],attNote={img:"",audio:""};
 Array.prototype.forEach.call(document.querySelectorAll(".sub button"),function(b){b.onclick=function(){
   infoPane=b.getAttribute("data-p");setPath();navMark();
   Array.prototype.forEach.call(document.querySelectorAll(".sub button"),function(x){x.classList.toggle("on",x===b)});
-  ["prof","fac","tac","bank","notes","games"].forEach(function(p){$("i-"+p).hidden=p!==infoPane});
-  if(infoPane==="prof")renderProfile();if(infoPane==="fac")renderFaction();if(infoPane==="notes")renderNotes();if(infoPane==="tac")renderTactics();if(infoPane==="bank")renderBank();if(infoPane==="games")renderGames();
+  ["prof","fac","rep","tac","bank","notes","games"].forEach(function(p){$("i-"+p).hidden=p!==infoPane});
+  if(infoPane==="prof")renderProfile();if(infoPane==="fac")renderFaction();if(infoPane==="rep"&&window.REP)REP.render($("i-rep"));if(infoPane==="notes")renderNotes();if(infoPane==="tac")renderTactics();if(infoPane==="bank")renderBank();if(infoPane==="games")renderGames();
 }});
 /* ---------- мини-игры ---------- */
 function rnd(n){return Math.floor(Math.random()*n)}
@@ -1381,7 +1444,7 @@ function renderProfile(){
    '<div id="mhist" class="dim" style="font-size:12px;margin-top:6px"></div></div>'+
    (isAdmin?'<div class="sec">Выдача '+CUR+' (администратор)</div><div class="card"><div class="gap" style="flex-wrap:nowrap"><select id="mint-to"></select><input id="mint-am" type="number" min="1" inputmode="numeric" placeholder="Сумма" style="max-width:110px"><button class="btn pri" id="mmint" type="button">Выдать</button></div></div>':'')+
    '<div class="sec">Рейтинг группировок</div><div id="rankp" class="dim">Загрузка…</div>'+
-   nsHTML()+
+   (window.LOCK?LOCK.html():'')+nsHTML()+
    '<div class="dim" style="font-size:12px;margin-top:10px">Вход сохраняется на этом устройстве, пока вы не нажмёте «Выйти».</div><div class="err" id="perr"></div><div class="gap"><button class="btn" id="out" type="button">Выйти</button><button class="btn dng" id="del" type="button">Удалить аккаунт</button></div>';
   $("phb").onclick=function(){pickImage(function(f){shrink(f,256,.8).then(function(d){prof.photo=d;saveProf();db.collection("profiles").doc(user.uid).set({photo:d},{merge:true});renderProfile()}).catch(function(){toast("Не удалось обработать фото")})})};
   $("pns").onclick=function(){var n=$("pn").value.trim();if(n.length<2){$("perr").textContent="Позывной — не короче 2 символов.";return}prof.callsign=n;setPath();saveProf();db.collection("profiles").doc(user.uid).set({callsign:n},{merge:true});toast("Сохранено")};
@@ -1391,7 +1454,7 @@ function renderProfile(){
     var t=myFcm;myFcm="";
     var pr=t?db.collection("users").doc(user.uid).set({fcmTokens:FV.arrayRemove(t)},{merge:true}).catch(function(){}):Promise.resolve();
     Promise.race([pr,new Promise(function(r){setTimeout(r,1500)})]).then(function(){auth.signOut()});
-  };bindNS();
+  };bindNS();if(window.LOCK)LOCK.bind();
   var armed=false;
   $("del").onclick=function(){
     if(!armed){armed=true;$("del").textContent="Нажмите ещё раз";setTimeout(function(){armed=false;if($("del"))$("del").textContent="Удалить аккаунт"},4000);return}
@@ -1416,9 +1479,9 @@ function renderPeople(){
   var el=$("ppl");if(!el||!prof.factionId)return;var ks=Object.keys(fpeople);
   if(!ks.length){el.className="dim";el.textContent="Пока никого. Нажмите на человека на карте или в чатах и задайте отношение группировки.";return}
   el.className="";
-  el.innerHTML=ks.map(function(k){var p=fpeople[k];return '<div class="card"><div class="relrow"><span>'+esc(p.name||"?")+'<br><small class="dim">'+esc(p.byName||"")+'</small></span><b class="rlab" id="pl_'+k+'"></b></div>'+rsHTML("ps_"+k,p.v)+'<div class="rsl"><span>враг</span><span>друг</span></div><button class="btn" data-pd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button></div>'}).join("");
+  el.innerHTML=ks.map(function(k){var p=fpeople[k];return '<div class="card"><div class="relrow"><span>'+esc(p.name||"?")+'<br><small class="dim">'+esc(p.n?p.n+" оцен.":(p.byName||""))+'</small></span><b class="rlab" id="pl_'+k+'"></b></div>'+rsHTML("ps_"+k,p.v)+'<div class="rsl"><span>враг</span><span>друг</span></div><button class="btn" data-pd="'+k+'" type="button" style="padding:2px 8px;margin-top:6px">убрать</button></div>'}).join("");
   ks.forEach(function(k){var lab=function(v){$("pl_"+k).textContent=(v>0?"+":"")+v+" · "+lvLabel(v)};lab(fpeople[k].v);rsBind("ps_"+k,function(v){setFacPerson(k,fpeople[k].name,v)},lab)});
-  Array.prototype.forEach.call(el.querySelectorAll("[data-pd]"),function(b){b.onclick=function(){var k=b.getAttribute("data-pd");delete fpeople[k];renderOthers();renderNearby();renderPeople();db.collection("factions").doc(prof.factionId).collection("people").doc(k).delete().catch(function(){})}});
+  Array.prototype.forEach.call(el.querySelectorAll("[data-pd]"),function(b){b.onclick=function(){var k=b.getAttribute("data-pd");if(window.REP){REP.unvote(k);return}delete fpeople[k];renderOthers();renderNearby();renderPeople();db.collection("factions").doc(prof.factionId).collection("people").doc(k).delete().catch(function(){})}});
 }
 /* группировки */
 var facPhoto="";
@@ -1662,9 +1725,12 @@ function sendMsg(c,text,img,audio,file,loc){
   var ref=msgCol(c).doc(),b=db.batch();
   b.set(ref,d);
   if(file&&file.chunks)file.chunks.forEach(function(p,i){b.set(ref.collection("chunks").doc(String(i)),{d:p})});
+  var intent=c.kind==="dm"?{type:"msg",kind:"dm",pair:c.id,mid:ref.id}:c.kind==="gch"?{type:"msg",kind:"group",gid:c.gid,cid:c.cid,mid:ref.id}:null;
+  if(intent){var pend=ls("zt_pushpend")||[];pend.push(Object.assign({quid:user.uid,qts:Date.now()},intent));ls("zt_pushpend",pend.slice(-30))}
   b.commit().then(function(){
-    if(c.kind==="dm")callPush({type:"msg",kind:"dm",pair:c.id,mid:ref.id});
-    else if(c.kind==="gch")callPush({type:"msg",kind:"group",gid:c.gid,cid:c.cid,mid:ref.id});
+    if(!intent)return;
+    var pend=(ls("zt_pushpend")||[]).filter(function(x){return x.mid!==ref.id});ls("zt_pushpend",pend);
+    callPush(Object.assign({},intent));
   }).catch(function(){toast("Не удалось отправить")});
 }
 $("form").onsubmit=function(e){
@@ -1729,6 +1795,7 @@ function go(g){
   else if(g.t==="room"){tab("s-chats");openChat({kind:"room",id:g.id,title:g.n})}
   else if(g.t==="gch"){tab("s-chats");if(window.XT)XT.openChannel(g.gid,g.cid,g.n)}
   else if(g.t==="fac"){tab("s-info");var b=document.querySelector('.sub button[data-p="fac"]');if(b)b.click()}
+  else if(g.t==="tube"){tab("s-map");if(window.Tube)Tube.open(g.kind,g.id)}
   else if(g.t==="near")tab("s-chats");
   else if(g.t==="prof"||g.t==="tac"||g.t==="bank"){tab("s-info");var b2=document.querySelector('.sub button[data-p="'+g.t+'"]');if(b2)b2.click()}
 }
@@ -1769,12 +1836,12 @@ function nearCheck(l){
 }
 function watchFaction(){
   if(facUnsub){facUnsub();facUnsub=null}
-  saveProf();if(peopleUnsub){peopleUnsub();peopleUnsub=null}fpeople={};if(map){renderOthers();renderNearby()}
+  saveProf();if(peopleUnsub){peopleUnsub();peopleUnsub=null}if(window.REP)REP.unwatch();fpeople={};if(map){renderOthers();renderNearby()}
   if(!user||!prof.factionId)return;
-  peopleUnsub=db.collection("factions").doc(prof.factionId).collection("people").onSnapshot(function(sn){fpeople={};sn.forEach(function(d){fpeople[d.id]=d.data()});renderOthers();renderNearby();renderPeople()},function(){});
+  if(window.REP)REP.watch(prof.factionId);else peopleUnsub=db.collection("factions").doc(prof.factionId).collection("people").onSnapshot(function(sn){fpeople={};sn.forEach(function(d){fpeople[d.id]=d.data()});renderOthers();renderNearby();renderPeople()},function(){});
   var first=true,was=null,lt=0;
   facUnsub=db.collection("factions").doc(prof.factionId).onSnapshot(function(s){
-    if(!s.exists)return;var f=s.data();
+    if(!s.exists)return;var f=s.data();if(window.REP)REP.setMyFac(s.id,f);
     if(!first&&ns.fac&&was===false&&f.official===true)notify("fac","Группировка утверждена",f.name,{t:"fac"},"fac-ok");
     var tts=(f.task&&f.task.ts)||0;if(!first&&ns.fac&&tts&&tts!==lt&&f.ownerUid!==user.uid)notify("fac","Боевая задача",f.task.title||"Новая задача",{t:"tac"},"fac-task");lt=tts;
     first=false;was=!!f.official;
@@ -1794,12 +1861,13 @@ function nsHTML(){
   return '<div class="sec">Уведомления</div><div class="card"><div class="gap"><button class="btn'+(on?'':' pri')+'" id="nsys" type="button">'+(on?'Системные уведомления: включены':'Включить системные уведомления')+'</button></div>'+
    (perm==="denied"?'<div class="err">Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.</div>':'')+
    cb("dm","Личные сообщения")+cb("rooms","Общие каналы")+cb("near","Кто-то рядом (до 10 км)")+cb("fac","Группировки")+cb("vib","Вибрация")+cb("snd","Звуки")+'<label>Громкость<input type="range" id="vol" min="0" max="10" value="'+ns.vol+'"></label>'+
-   '<div class="gap"><button class="btn" id="ntest" type="button">Проверить уведомление</button></div><div class="dim" style="font-size:12px;margin-top:6px">Сообщения, группы, переводы и задачи приходят в шторку телефона, даже если приложение закрыто. Если не приходят: в настройках телефона разрешите PDA-Contact автозапуск и уберите ограничение батареи. Колокольчик вверху хранит последние 50 событий.</div></div>';
+   '<div class="dim" style="font-size:13px;margin-top:6px">Устройство для push: <b>'+(myFcm?"зарегистрировано":(NATIVE?"не зарегистрировано":"недоступно в браузере"))+'</b></div><div class="gap"><button class="btn" id="ntest" type="button">Проверить уведомление</button>'+(NATIVE?'<button class="btn" id="nbat" type="button">Разрешить работу в фоне</button>':"")+'</div><div class="dim" style="font-size:12px;margin-top:6px">Сообщения, группы, переводы и задачи приходят в шторку телефона, даже если приложение закрыто. Если не приходят: в настройках телефона разрешите PDA-Contact автозапуск и уберите ограничение батареи. Колокольчик вверху хранит последние 50 событий.</div></div>';
 }
 function bindNS(){
   if($("vol")){$("vol").oninput=function(){ns.vol=+$("vol").value;nsSave()};$("vol").onchange=function(){play("msg")}}
   Array.prototype.forEach.call(document.querySelectorAll("[data-ns]"),function(c){c.onchange=function(){var k=c.getAttribute("data-ns");ns[k]=c.checked;nsSave();if(k==="rooms")roomWatch()}});
   $("ntest").onclick=testPush;
+  if($("nbat"))$("nbat").onclick=function(){var M=window.Capacitor&&window.Capacitor.Plugins?window.Capacitor.Plugins.Mesh:null;if(!M||!M.batteryOpt){toast("Обновите приложение");return}M.batteryOpt().then(function(r){if(r&&r.ignoring)toast("Работа в фоне уже разрешена")}).catch(function(){})};
   $("nsys").onclick=function(){
     if(NATIVE&&LN){
       if(ns.sys){ns.sys=false;nsSave();if(myFcm&&user)db.collection("users").doc(user.uid).set({fcmTokens:FV.arrayRemove(myFcm)},{merge:true}).catch(function(){});renderProfile();return}
